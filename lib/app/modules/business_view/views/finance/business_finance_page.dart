@@ -5,10 +5,6 @@ import 'package:atelyam/app/modules/business_view/views/finance/controllers/fina
 import 'package:atelyam/app/modules/business_view/views/finance/models/outstanding_customer_model.dart';
 import 'package:atelyam/app/modules/business_view/views/finance/pages/add_expense_page.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 
@@ -115,12 +111,14 @@ class BusinessFinancePage extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // Outstanding — per-customer list
-                  Obx(() => _buildOutstandingList(
-                        context,
-                        controller,
-                        controller.outstandingCustomers,
-                        currencyController,
-                      )),
+                  Obx(
+                    () => _buildOutstandingList(
+                      context,
+                      controller,
+                      controller.outstandingCustomers,
+                      currencyController,
+                    ),
+                  ),
 
                   const SizedBox(height: 20),
                 ],
@@ -305,19 +303,21 @@ class BusinessFinancePage extends StatelessWidget {
                 child: Icon(icon, color: iconColor, size: 20),
               ),
               Expanded(
-                child: Obx(() => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        currency.currency.value.format(amount),
-                        style: TextStyle(
-                          fontFamily: Fonts.gilroy,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: title == 'net_profit' && amount < 0 ? Colors.red : Colors.black,
-                        ),
+                child: Obx(
+                  () => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      currency.currency.value.format(amount),
+                      style: TextStyle(
+                        fontFamily: Fonts.gilroy,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: title == 'net_profit' && amount < 0 ? Colors.red : Colors.black,
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -424,15 +424,17 @@ class BusinessFinancePage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Obx(() => Text(
-                        '-${currency.currency.value.format(expense.amount)}',
-                        style: TextStyle(
-                          fontFamily: Fonts.gilroy,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.red.shade600,
-                        ),
-                      )),
+                  Obx(
+                    () => Text(
+                      '-${currency.currency.value.format(expense.amount)}',
+                      style: TextStyle(
+                        fontFamily: Fonts.gilroy,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.red.shade600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -509,15 +511,17 @@ class BusinessFinancePage extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Obx(() => Text(
-                      currency.currency.value.format(customer.outstanding),
-                      style: TextStyle(
-                        fontFamily: Fonts.gilroy,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.red.shade600,
-                      ),
-                    )),
+                Obx(
+                  () => Text(
+                    currency.currency.value.format(customer.outstanding),
+                    style: TextStyle(
+                      fontFamily: Fonts.gilroy,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.red.shade600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

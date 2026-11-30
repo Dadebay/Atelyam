@@ -1,7 +1,7 @@
+import 'package:atelyam/app/product/custom_widgets/atelyam_shimmer.dart';
 import 'dart:io';
 import 'package:atelyam/app/modules/virtual_tryon/controllers/virtual_tryon_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 class VirtualTryOnView extends StatelessWidget {
   final ProductModel productModel;
@@ -95,7 +95,7 @@ class VirtualTryOnView extends StatelessWidget {
               width: 80,
               height: 80,
               fit: BoxFit.cover,
-              placeholder: (context, url) => EmptyStates().loadingData(),
+              placeholder: (context, url) => const AtelyamShimmerBox(),
               errorWidget: (context, url, error) => EmptyStates().noMiniCategoryImage(),
             ),
           ),

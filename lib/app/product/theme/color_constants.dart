@@ -13,4 +13,8 @@ class ColorConstants {
   static const Color whiteMainColor = Color(0xFFFFFFFF);
   static const Color greenColor = Color(0xFF05B124);
   static const Color redColor = Color(0xFFE95861);
+  // Nötrler: görsel yer tutucuları, ikincil metin ve ince çizgiler.
+  static const Color surfaceColor = Color(0xFFF4F5F1);
+  static const Color mutedTextColor = Color(0xFF6B7268);
+  static const Color lineColor = Color(0xFFE6E8E2);
 }

@@ -436,7 +436,7 @@ class _UpdateProductViewState extends State<UpdateProductView> {
           ),
           Expanded(
             child: Text(
-              widget.product.status.toString() == 'true' ? 'pending'.tr : 'active'.tr,
+              widget.product.status.toString() == 'true' ? 'pending'.tr : widget.product.status.toString() == 'null' ? 'rejected'.tr : 'active'.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

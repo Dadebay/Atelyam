@@ -18,18 +18,19 @@ class ProductService {
   final Auth _auth = Auth();
   final LocalStorageService _localStorage = LocalStorageService();
 
-  Future<List<ProductModel>?> fetchProducts(int categoryId, int userId) async {
-    final cacheKey = '${categoryId}_$userId';
+  Future<List<ProductModel>?> fetchProducts(int categoryId, int userId, {int? businessId}) async {
+    final cacheKey = '${categoryId}_${userId}_${businessId ?? 0}';
     try {
-      List<ProductModel> allProducts = [];
+      final List<ProductModel> allProducts = [];
       int page = 1;
       bool hasMore = true;
-      print('${authController.ipAddress.value}/mobile/products/$categoryId/$userId/?page=$page');
+      final businessQuery = businessId == null ? '' : '&business_id=$businessId';
+      print('${authController.ipAddress.value}/mobile/products/$categoryId/$userId/?page=$page$businessQuery');
 
       while (hasMore) {
         final response = await _client.get(
           Uri.parse(
-            '${authController.ipAddress.value}/mobile/products/$categoryId/$userId/?page=$page',
+            '${authController.ipAddress.value}/mobile/products/$categoryId/$userId/?page=$page$businessQuery',
           ),
         );
         if (response.statusCode == 200) {
@@ -78,7 +79,7 @@ class ProductService {
     }
   }
 
-  Future<List<ProductModel>?> fetchPopularProductsByUserID(int userId) async {
+  Future<List<ProductModel>?> fetchPopularProductsByUserID(int userId, {int? businessId}) async {
     print(userId);
     print(userId);
     print(userId);
@@ -94,17 +95,18 @@ class ProductService {
     print(userId);
     print(userId);
     print(userId);
-    final cacheKey = 'user_$userId';
+    final cacheKey = 'user_${userId}_${businessId ?? 0}';
+    final businessQuery = businessId == null ? '' : '&business_id=$businessId';
 
     try {
-      List<ProductModel> allProducts = [];
+      final List<ProductModel> allProducts = [];
       int page = 1;
       bool hasMore = true;
 
       while (hasMore) {
         final response = await _client.get(
           Uri.parse(
-            '${authController.ipAddress.value}/mobile/getProduct/$userId/?page=$page',
+            '${authController.ipAddress.value}/mobile/getProduct/$userId/?page=$page$businessQuery',
           ),
         );
         print(response.body);
@@ -196,11 +198,12 @@ class ProductService {
   Future<List<ProductModel>?> fetchPopularProducts({
     int page = 1,
     int size = 10,
+    int? seed,
   }) async {
     try {
       final response = await _client.get(
         Uri.parse(
-          '${authController.ipAddress.value}/mobile/getProductsPopular/?page=$page&size=$size',
+          '${authController.ipAddress.value}/mobile/getProductsPopular/?page=$page&size=$size${seed == null ? '' : '&seed=$seed'}',
         ),
       );
       if (response.statusCode == 200) {

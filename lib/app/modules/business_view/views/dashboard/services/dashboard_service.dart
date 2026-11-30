@@ -25,7 +25,7 @@ class DashboardService {
   Future<DashboardData> getDashboardData() async {
     print('🔷 FETCH DASHBOARD DATA REQUEST');
 
-    String url = '$_baseUrl/mobile/get_dashboard_data/';
+    final String url = '$_baseUrl/mobile/get_dashboard_data/';
 
     print('🔷 URL: $url');
 

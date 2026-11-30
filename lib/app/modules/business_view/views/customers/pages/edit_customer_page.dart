@@ -1,10 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../models/client_measurement.dart';
 import '../models/client_model.dart';
@@ -17,9 +13,9 @@ class EditCustomerPage extends StatefulWidget {
   final ClientService service;
 
   const EditCustomerPage({
-    super.key,
     required this.client,
     required this.service,
+    super.key,
   });
 
   @override
@@ -45,7 +41,7 @@ class _EditCustomerPageState extends State<EditCustomerPage> {
     _nameCtrl = TextEditingController(text: widget.client.name);
 
     // Parse phone number to extract country code
-    String phoneNumber = widget.client.phone;
+    final String phoneNumber = widget.client.phone;
     if (phoneNumber.startsWith('+998')) {
       _countryCode = '+998';
       _phoneCtrl = TextEditingController(text: phoneNumber.substring(4));
@@ -95,16 +91,16 @@ class _EditCustomerPageState extends State<EditCustomerPage> {
           if (existingMeasurement == null || existingMeasurement.value.trim().isEmpty) {
             String normalize(String s) => s
                 .toLowerCase()
-                .replaceAll(RegExp(r"['‘’`]"), "")
+                .replaceAll(RegExp(r"['‘’`]"), '')
                 .replaceAll('o‘', 'o')
                 .replaceAll('o’', 'o')
-                .replaceAll("ý", "y")
-                .replaceAll("ö", "o")
-                .replaceAll("ä", "a")
-                .replaceAll("ü", "u")
-                .replaceAll("ş", "s")
-                .replaceAll("ç", "c")
-                .replaceAll("ğ", "g")
+                .replaceAll('ý', 'y')
+                .replaceAll('ö', 'o')
+                .replaceAll('ä', 'a')
+                .replaceAll('ü', 'u')
+                .replaceAll('ş', 's')
+                .replaceAll('ç', 'c')
+                .replaceAll('ğ', 'g')
                 .replaceAll('uzunligi', 'uzynlygy')
                 .replaceAll('kokrak', 'dos');
             final normTypeNames = [

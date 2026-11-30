@@ -1,66 +1,69 @@
 import 'package:atelyam/app/modules/home_view/components/business_category_view/business_user_card_view.dart';
+import 'package:atelyam/app/modules/settings_view/components/profile_app_bar.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
+import 'package:atelyam/app/utils/adaptive_layout.dart';
+import 'package:atelyam/app/data/service/visit_tracker.dart';
 
-class AllBusinessUsersView extends StatelessWidget {
+class AllBusinessUsersView extends StatefulWidget {
   final int categoryId;
 
-  AllBusinessUsersView({required this.categoryId, super.key});
+  const AllBusinessUsersView({required this.categoryId, super.key});
+
+  @override
+  State<AllBusinessUsersView> createState() => _AllBusinessUsersViewState();
+}
+
+class _AllBusinessUsersViewState extends State<AllBusinessUsersView> {
+  late final Future<List<BusinessUserModel>?> _users;
+
+  @override
+  void initState() {
+    super.initState();
+    VisitTracker.instance.record('business_category', widget.categoryId);
+    _users = BusinessUserService().getBusinessAccountsByCategory(categoryID: widget.categoryId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    print("mana business category view geldi ----------------------------------------------------");
-
     return Scaffold(
       backgroundColor: ColorConstants.whiteMainColor,
-      appBar: AppBar(
-        title: Text(
-          'commecial_users'.tr,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: AppFontSizes.fontSize20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Get.back(),
-          icon: Icon(IconlyLight.arrow_left_circle),
-        ),
-        backgroundColor: ColorConstants.whiteMainColor,
-      ),
-      body: FutureBuilder<List<BusinessUserModel>?>(
-        future: BusinessUserService().getBusinessAccountsByCategory(categoryID: categoryId),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return EmptyStates().loadingData();
-          } else if (snapshot.hasError) {
-            return EmptyStates().errorData(snapshot.hasError.toString());
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return EmptyStates().noDataAvailablePage(
-              textColor: ColorConstants.whiteMainColor,
-            );
-          } else {
-            final List<BusinessUserModel> categories = snapshot.data!;
-            return Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: GridView.builder(
-                itemCount: categories.length,
-                padding: EdgeInsets.zero,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.8,
-                  mainAxisSpacing: 10.0,
-                  crossAxisSpacing: 10.0,
+      appBar: ProfileAppBar(title: 'commecial_users'.tr),
+      body: AdaptiveLayout.centeredContent(
+        child: FutureBuilder<List<BusinessUserModel>?>(
+          future: _users,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return EmptyStates().loadingData();
+            } else if (snapshot.hasError) {
+              return EmptyStates().errorData(snapshot.error.toString());
+            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return EmptyStates().noDataAvailablePage(
+                textColor: ColorConstants.kPrimaryColor,
+              );
+            }
+            final List<BusinessUserModel> users = snapshot.data!;
+            return LayoutBuilder(
+              builder: (context, constraints) => GridView.builder(
+                itemCount: users.length,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: AdaptiveLayout.gridColumns(
+                    constraints.maxWidth,
+                    horizontalPadding: 32,
+                  ),
+                  childAspectRatio: 0.74,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
                 ),
-                itemBuilder: (BuildContext context, index) {
-                  return BusinessUsersCardView(
-                    category: categories[index],
-                    categoryID: categoryId,
-                  );
-                },
+                itemBuilder: (context, index) => BusinessUsersCardView(
+                  category: users[index],
+                  categoryID: widget.categoryId,
+                ),
               ),
             );
-          }
-        },
+          },
+        ),
       ),
     );
   }

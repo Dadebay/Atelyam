@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:atelyam/app/data/models/product_model.dart';
+import 'package:atelyam/app/data/service/product_interaction_service.dart';
 import 'package:atelyam/app/product/custom_widgets/dialogs.dart';
 import 'package:atelyam/app/product/theme/theme.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +15,7 @@ class NewSettingsPageController extends GetxController {
   final Dialogs dialogs = Dialogs();
   RxBool isLoginView = false.obs;
   final RxList<ProductModel> favoriteProducts = <ProductModel>[].obs;
+  int _favoriteMutationVersion = 0;
   final RxString username = ''.obs;
   final RxString phoneNumber = ''.obs;
 
@@ -29,6 +34,7 @@ class NewSettingsPageController extends GetxController {
 
     loadSelectedAvatar();
     loadFavoriteProducts();
+    unawaited(syncFavoriteProducts());
     loadUserData(); // Load user data when the controller initializes
   }
 
@@ -55,29 +61,64 @@ class NewSettingsPageController extends GetxController {
   }
 
   void loadFavoriteProducts() {
-    final List<dynamic>? storedFavorites = _box.read('favoriteProducts');
-    if (storedFavorites != null) {
-      favoriteProducts.value = storedFavorites.map((json) => ProductModel.fromJson(json)).toList();
+    final List<dynamic>? storedFavorites = _box.read(_favoritesStorageKey());
+    favoriteProducts.value = storedFavorites?.map((json) => ProductModel.fromJson(json)).toList() ?? [];
+  }
+
+  String _favoritesStorageKey() {
+    final token = _box.read<String>('AccessToken');
+    if (token == null) {
+      return 'favoriteProducts:guest';
     }
+    try {
+      final parts = token.split('.');
+      final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1])))) as Map<String, dynamic>;
+      final userId = payload['user_id'];
+      if (userId is int && userId > 0) {
+        return 'favoriteProducts:user:$userId';
+      }
+    } catch (_) {
+      // An unreadable token must not expose another account's local favorites.
+    }
+    return 'favoriteProducts:guest';
   }
 
   void _saveFavoriteProducts() {
     final List<Map<String, dynamic>> favoritesJson = favoriteProducts.map((product) => product.toJson()).toList();
-    _box.write('favoriteProducts', favoritesJson);
+    _box.write(_favoritesStorageKey(), favoritesJson);
+  }
+
+  Future<void> syncFavoriteProducts() async {
+    final storageKey = _favoritesStorageKey();
+    final version = _favoriteMutationVersion;
+    final products = await ProductInteractionService().fetchFavorites();
+    if (products == null || storageKey != _favoritesStorageKey() || version != _favoriteMutationVersion) {
+      return;
+    }
+    favoriteProducts.value = products;
+    _saveFavoriteProducts();
   }
 
   void toggleFavoriteProduct(ProductModel product) {
+    _favoriteMutationVersion++;
+    final nowFavorite = !favoriteProducts.any((p) => p.id == product.id);
     if (favoriteProducts.any((p) => p.id == product.id)) {
       favoriteProducts.removeWhere((p) => p.id == product.id); // Remove product
     } else {
       favoriteProducts.add(product); // Add product
     }
     _saveFavoriteProducts(); // Save changes
+    unawaited(ProductInteractionService().setFavorite(product.id, nowFavorite));
   }
 
   void clearFavorites() {
+    _favoriteMutationVersion++;
+    final previous = favoriteProducts.toList();
     favoriteProducts.clear(); // Clear the list
-    _box.remove('favoriteProducts'); // Remove favorite products from GetStorage
+    _box.remove(_favoritesStorageKey());
+    for (final product in previous) {
+      unawaited(ProductInteractionService().setFavorite(product.id, false));
+    }
   }
 
   bool isProductFavorite(ProductModel product) {

@@ -15,10 +15,10 @@ class CustomerTile extends StatelessWidget {
   final VoidCallback onChanged;
 
   const CustomerTile({
-    super.key,
     required this.client,
     required this.service,
     required this.onChanged,
+    super.key,
   });
 
   void _showDetails(BuildContext context) {

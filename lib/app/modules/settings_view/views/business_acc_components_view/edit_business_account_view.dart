@@ -1,3 +1,4 @@
+import 'package:atelyam/app/product/custom_widgets/atelyam_shimmer.dart';
 import 'package:atelyam/app/modules/map_view/views/location_picker_page.dart';
 import 'package:atelyam/app/modules/settings_view/controllers/product_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
@@ -267,7 +268,7 @@ class _EditBusinessAccountViewState extends State<EditBusinessAccountView> {
                                         fadeInCurve: Curves.ease,
                                         height: Get.size.height,
                                         width: Get.size.width,
-                                        placeholder: (context, url) => EmptyStates().loadingData(),
+                                        placeholder: (context, url) => const AtelyamShimmerBox(),
                                         errorWidget: (context, url, error) => EmptyStates().noMiniCategoryImage(),
                                       ),
                               ),
@@ -340,7 +341,7 @@ class _EditBusinessAccountViewState extends State<EditBusinessAccountView> {
       actions: [
         IconButton(
           icon: const Icon(IconlyLight.delete, color: Colors.white),
-          onPressed: () => Dialogs().deleteBusinessAccount(),
+          onPressed: () => Dialogs().deleteBusinessAccount(widget.businessUser.id!),
         ),
       ],
       leading: GestureDetector(

@@ -16,10 +16,12 @@ class BannersProfile extends StatelessWidget {
       appBar: WidgetsMine().appBar(appBarName: 'banners_profile', actions: []),
       body: ListView(
         children: [
+          const SizedBox(height: 16),
           SizedBox(
             height: Get.size.height / 3.5,
             child: BannerCard(
               banner: banner,
+              enableTap: false,
             ),
           ),
           Padding(
@@ -27,9 +29,10 @@ class BannersProfile extends StatelessWidget {
             child: Text(
               banner.description,
               style: TextStyle(
-                  color: ColorConstants.kPrimaryColor,
-                  fontWeight: FontWeight.w400,
-                  fontSize: AppFontSizes.fontSize16,),
+                color: ColorConstants.kPrimaryColor,
+                fontWeight: FontWeight.w400,
+                fontSize: AppFontSizes.fontSize16,
+              ),
             ),
           ),
         ],

@@ -1,12 +1,17 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:atelyam/app/modules/settings_view/components/form_kit.dart';
+import 'package:atelyam/app/modules/settings_view/components/profile_app_bar.dart';
 import 'package:atelyam/app/modules/settings_view/controllers/product_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
 
 class CreateProductView extends StatelessWidget {
   CreateProductView({super.key});
   final ProductController controller = Get.put(ProductController());
+  final Future<List<GetMyStatusModel>?> businessAccountsFuture = BusinessUserService().getMyStatus();
 
-  List<FocusNode> focusNodes = List.generate(3, (_) => FocusNode());
-  List<TextEditingController> textEditingControllers = List.generate(3, (_) => TextEditingController());
+  final List<FocusNode> focusNodes = List.generate(3, (_) => FocusNode());
+  final List<TextEditingController> textEditingControllers = List.generate(3, (_) => TextEditingController());
 
   final Map<String, TextEditingController> descLangControllers = {
     'en': TextEditingController(),
@@ -27,462 +32,346 @@ class CreateProductView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorConstants.whiteMainColor,
-      appBar: WidgetsMine().appBar(
-        appBarName: 'create_product'.tr,
-        actions: [],
+      backgroundColor: const Color(0xFFFAFAF8),
+      appBar: ProfileAppBar(title: 'create_product'.tr),
+      bottomNavigationBar: FormBottomBar(
+        child: AgreeButton(
+          onTap: _submit,
+          text: 'upload_product'.tr,
+        ),
       ),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 20, left: 15, right: 15),
-            child: Obx(
-              () => GestureDetector(
-                onTap: () {
-                  Get.bottomSheet(
-                    Container(
-                      decoration: BoxDecoration(
-                        color: ColorConstants.whiteMainColor,
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Text(
-                              'select_types_of_business'.tr,
-                              style: TextStyle(
-                                fontSize: AppFontSizes.getFontSize(5),
-                                fontWeight: FontWeight.bold,
-                                color: ColorConstants.kPrimaryColor,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView.builder(
-                              itemCount: controller.categories.length,
-                              itemBuilder: (context, index) {
-                                final category = controller.categories[index];
-                                return ListTile(
-                                  title: Text(category.localizedName),
-                                  trailing: controller.selectedCategory.value?.id == category.id
-                                      ? Icon(
-                                          Icons.check,
-                                          color: ColorConstants.kPrimaryColor,
-                                        )
-                                      : null,
-                                  onTap: () {
-                                    controller.selectedCategory.value = category;
-                                    Get.back();
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-                child: AbsorbPointer(
-                  child: TextFormField(
-                    controller: TextEditingController(
-                      text: controller.selectedCategory.value?.localizedName ?? '',
-                    ),
-                    decoration: InputDecoration(
-                      labelText: 'select_types_of_business'.tr,
-                      labelStyle: TextStyle(
-                        fontSize: AppFontSizes.getFontSize(4),
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey.shade400,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadii.borderRadius20,
-                        borderSide: BorderSide(color: Colors.grey.shade400),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadii.borderRadius20,
-                        borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadii.borderRadius20,
-                        borderSide: BorderSide(
-                          color: ColorConstants.kPrimaryColor,
-                          width: 2,
-                        ),
-                      ),
-                      suffixIcon: Icon(
-                        IconlyLight.arrow_down_circle,
-                        color: Colors.grey.shade300,
-                        size: 30,
-                      ),
-                    ),
-                    validator: (value) => controller.selectedCategory.value == null ? 'fill_all_fields'.tr : null,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20, left: 15, right: 15),
-            child: Obx(
-              () => GestureDetector(
-                onTap: () {
-                  Get.bottomSheet(
-                    Container(
-                      decoration: BoxDecoration(
-                        color: ColorConstants.whiteMainColor,
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Text(
-                              'select_categories'.tr,
-                              style: TextStyle(
-                                fontSize: AppFontSizes.getFontSize(5),
-                                fontWeight: FontWeight.bold,
-                                color: ColorConstants.kPrimaryColor,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView.builder(
-                              itemCount: controller.hashtags.length,
-                              itemBuilder: (context, index) {
-                                final hashtag = controller.hashtags[index];
-                                return ListTile(
-                                  title: Text(hashtag.localizedName),
-                                  trailing: controller.selectedHashtag.value?.id == hashtag.id
-                                      ? Icon(
-                                          Icons.check,
-                                          color: ColorConstants.kPrimaryColor,
-                                        )
-                                      : null,
-                                  onTap: () {
-                                    controller.selectedHashtag.value = hashtag;
-                                    Get.back();
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-                child: AbsorbPointer(
-                  child: TextFormField(
-                    controller: TextEditingController(
-                      text: controller.selectedHashtag.value?.localizedName ?? '',
-                    ),
-                    decoration: InputDecoration(
-                      labelText: 'select_categories'.tr,
-                      labelStyle: TextStyle(
-                        fontSize: AppFontSizes.getFontSize(4),
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey.shade400,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadii.borderRadius20,
-                        borderSide: BorderSide(color: Colors.grey.shade400),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadii.borderRadius20,
-                        borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadii.borderRadius20,
-                        borderSide: BorderSide(
-                          color: ColorConstants.kPrimaryColor,
-                          width: 2,
-                        ),
-                      ),
-                      suffixIcon: Icon(
-                        IconlyLight.arrow_down_circle,
-                        color: Colors.grey.shade300,
-                        size: 30,
-                      ),
-                    ),
-                    validator: (value) => controller.selectedHashtag.value == null ? 'fill_all_fields'.tr : null,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          CustomTextField(
-            labelName: 'product_name'.tr,
-            borderRadius: true,
-            customColor: Colors.grey.shade300,
-            controller: textEditingControllers[0],
-            prefixIcon: IconlyBroken.edit,
-            showLabel: true,
-            focusNode: focusNodes[0],
-            requestfocusNode: focusNodes[1],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 15, left: 15, right: 15),
-            child: Obx(
-              () => Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadii.borderRadius20,
-                  border: Border.all(color: Colors.grey.shade300, width: 2),
-                ),
-                child: Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      child: Icon(
-                        IconlyBroken.wallet,
-                        color: Colors.grey.shade400,
-                        size: AppFontSizes.getFontSize(7),
-                      ),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: AppFontSizes.getFontSize(4.5),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        controller: textEditingControllers[1],
-                        focusNode: focusNodes[1],
-                        keyboardType: TextInputType.number,
-                        onEditingComplete: () => focusNodes[2].requestFocus(),
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          hintText: 'price'.tr,
-                          hintStyle: TextStyle(
-                            color: Colors.grey.shade300,
-                            fontSize: AppFontSizes.getFontSize(4.5),
-                            fontWeight: FontWeight.w600,
-                          ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 30,
-                      color: Colors.grey.shade300,
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Get.bottomSheet(
-                          Container(
-                            decoration: BoxDecoration(
-                              color: ColorConstants.whiteMainColor,
-                              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Text(
-                                    'select_currency'.tr,
-                                    style: TextStyle(
-                                      fontSize: AppFontSizes.getFontSize(5),
-                                      fontWeight: FontWeight.bold,
-                                      color: ColorConstants.kPrimaryColor,
-                                    ),
-                                  ),
-                                ),
-                                ...['TMT', 'UZS', 'USD'].map((currency) {
-                                  final isSelected = controller.selectedCurrency.value == currency;
-                                  return ListTile(
-                                    onTap: () {
-                                      controller.selectedCurrency.value = currency;
-                                      Get.back();
-                                    },
-                                    title: Text(
-                                      currency,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: isSelected ? ColorConstants.kPrimaryColor : Colors.black,
-                                      ),
-                                    ),
-                                    trailing: isSelected ? Icon(Icons.check_circle, color: ColorConstants.kPrimaryColor) : null,
-                                  );
-                                }),
-                                const SizedBox(height: 16),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              controller.selectedCurrency.value,
-                              style: TextStyle(
-                                color: ColorConstants.kPrimaryColor,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(Icons.keyboard_arrow_down_rounded, color: ColorConstants.kPrimaryColor, size: 20),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          CustomTextField(
-            labelName: 'description'.tr,
-            borderRadius: true,
-            maxLine: 6,
-            showLabel: true,
-            customColor: Colors.grey.shade300,
-            focusNode: focusNodes[2],
-            requestfocusNode: focusNodes[0],
-            controller: textEditingControllers[2],
-          ),
-          _buildTranslationsSection(context),
-          GestureDetector(
-            onTap: controller.pickImage,
-            child: Align(
-              alignment: Alignment.center,
-              child: Container(
-                height: 250,
-                width: 200,
-                margin: EdgeInsets.all(15),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadii.borderRadius20,
-                  border: Border.all(color: Colors.grey.shade300, width: 2),
-                ),
-                child: Obx(
-                  () => controller.selectedImage.value == null
-                      ? Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              IconlyLight.image,
-                              color: Colors.grey.shade400,
-                              size: 40,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                'main_image_upload'.tr,
-                                maxLines: 2,
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.grey.shade400,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      : ClipRRect(
-                          borderRadius: BorderRadii.borderRadius20,
-                          child: Image.file(
-                            controller.selectedImage.value!,
-                            width: Get.size.width,
-                            height: 200,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'upload_images'.tr + ' (Max 4)',
-                  style: TextStyle(
-                    color: ColorConstants.kPrimaryColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 10),
-                Obx(
-                  () => GridView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: 0.8,
-                    ),
-                    itemCount: controller.selectedImages.length < 4 ? controller.selectedImages.length + 1 : controller.selectedImages.length,
-                    itemBuilder: (context, index) {
-                      if (index < controller.selectedImages.length) {
-                        return WidgetsMine().buildImageItem(
-                          image: controller.selectedImages[index]!,
-                          onTap: () {
-                            controller.selectedImages.removeAt(index);
-                          },
-                        );
-                      } else {
-                        return controller.selectedImages.length < controller.maxImageCount
-                            ? WidgetsMine().buildUploadButton(
-                                onTap: () {
-                                  controller.pickImages();
-                                },
-                              )
-                            : SizedBox.shrink();
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: AgreeButton(
-              onTap: () async {
-                await controller.addProductToBackend(
-                  nameController: textEditingControllers[0].text,
-                  descriptionController: textEditingControllers[2].text,
-                  priceController: textEditingControllers[1].text,
-                  descriptionEn: descLangControllers['en']!.text,
-                  descriptionRu: descLangControllers['ru']!.text,
-                  descriptionCh: descLangControllers['ch']!.text,
-                  descriptionUz: descLangControllers['uz']!.text,
-                  descriptionTr: descLangControllers['tr']!.text,
-                  priceEn: priceLangControllers['en']!.text,
-                  priceRu: priceLangControllers['ru']!.text,
-                  priceCh: priceLangControllers['ch']!.text,
-                  priceUz: priceLangControllers['uz']!.text,
-                  priceTr: priceLangControllers['tr']!.text,
-                );
-              },
-              text: 'upload_product'.tr,
-            ),
-          ),
-        ],
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: ListView(
+          physics: const BouncingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            _photosSection(),
+            _basicsSection(),
+            _priceSection(),
+            _descriptionSection(),
+            _translationsSection(context),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildTranslationsSection(BuildContext context) {
-    final langs = [
+  Future<void> _submit() async {
+    await controller.addProductToBackend(
+      nameController: textEditingControllers[0].text,
+      descriptionController: textEditingControllers[2].text,
+      priceController: textEditingControllers[1].text,
+      descriptionEn: descLangControllers['en']!.text,
+      descriptionRu: descLangControllers['ru']!.text,
+      descriptionCh: descLangControllers['ch']!.text,
+      descriptionUz: descLangControllers['uz']!.text,
+      descriptionTr: descLangControllers['tr']!.text,
+      priceEn: priceLangControllers['en']!.text,
+      priceRu: priceLangControllers['ru']!.text,
+      priceCh: priceLangControllers['ch']!.text,
+      priceUz: priceLangControllers['uz']!.text,
+      priceTr: priceLangControllers['tr']!.text,
+    );
+  }
+
+  // ─── 1. Fotoğraflar ───────────────────────────────────────────────────────
+  Widget _photosSection() {
+    return FormSection(
+      icon: IconlyLight.image,
+      title: 'main_image_upload'.tr,
+      subtitle: '${'upload_images'.tr} (Max ${controller.maxImageCount})',
+      children: [
+        GestureDetector(
+          onTap: controller.pickImage,
+          child: Obx(() {
+            final file = controller.selectedImage.value;
+            return AspectRatio(
+              aspectRatio: 1.35,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: ColorConstants.surfaceColor,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: file == null ? ColorConstants.lineColor : ColorConstants.kSecondaryColor,
+                    width: file == null ? 1.5 : 2,
+                  ),
+                ),
+                child: file == null
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: const BoxDecoration(color: ColorConstants.kThirdColor, shape: BoxShape.circle),
+                            child: const Icon(Icons.add_a_photo_rounded, color: ColorConstants.kPrimaryColor, size: 26),
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'main_image_upload'.tr,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: ColorConstants.kPrimaryColor,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.file(file, fit: BoxFit.cover),
+                            Positioned(
+                              right: 10,
+                              bottom: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xB3000000),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.edit_rounded, color: Colors.white, size: 16),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 14),
+        Obx(() {
+          final int count = controller.selectedImages.length;
+          final int total = count < controller.maxImageCount ? count + 1 : count;
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemCount: total,
+            itemBuilder: (context, index) {
+              if (index < count) {
+                return WidgetsMine().buildImageItem(
+                  image: controller.selectedImages[index]!,
+                  onTap: () => controller.selectedImages.removeAt(index),
+                );
+              }
+              return WidgetsMine().buildUploadButton(onTap: controller.pickImages);
+            },
+          );
+        }),
+      ],
+    );
+  }
+
+  // ─── 2. Temel bilgiler ────────────────────────────────────────────────────
+  Widget _basicsSection() {
+    return FormSection(
+      icon: IconlyLight.bag,
+      title: 'product_name'.tr,
+      children: [
+        FutureBuilder<List<GetMyStatusModel>?>(
+          future: businessAccountsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.only(bottom: 14),
+                child: LinearProgressIndicator(minHeight: 3, color: ColorConstants.kSecondaryColor),
+              );
+            }
+            final accounts = (snapshot.data ?? []).where((a) => a.id != null).toList();
+            if (accounts.isEmpty) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4F4),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline_rounded, color: ColorConstants.redColor),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'no_business_account'.tr,
+                        style: const TextStyle(color: ColorConstants.redColor, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            if (accounts.length == 1 && controller.selectedBusinessId.value == null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => controller.selectedBusinessId.value = accounts.first.id);
+            }
+            return Obx(() {
+              final selected = accounts.where((a) => a.id == controller.selectedBusinessId.value).toList();
+              return PickerField(
+                label: 'business_accounts'.tr,
+                placeholder: 'business_accounts'.tr,
+                icon: IconlyLight.user,
+                value: selected.isEmpty ? null : selected.first.businessName,
+                onTap: () => showPickerSheet(
+                  title: 'business_accounts'.tr,
+                  options: accounts
+                      .map(
+                        (a) => PickerOption(
+                          label: a.businessName ?? '',
+                          selected: a.id == controller.selectedBusinessId.value,
+                          onTap: () => controller.selectedBusinessId.value = a.id,
+                        ),
+                      )
+                      .toList(),
+                ),
+              );
+            });
+          },
+        ),
+        Obx(
+          () => PickerField(
+            label: 'select_types_of_business'.tr,
+            placeholder: 'select_types_of_business'.tr,
+            icon: IconlyLight.category,
+            required: true,
+            value: controller.selectedCategory.value?.localizedName,
+            onTap: () => showPickerSheet(
+              title: 'select_types_of_business'.tr,
+              options: controller.categories
+                  .map(
+                    (c) => PickerOption(
+                      label: c.localizedName,
+                      selected: controller.selectedCategory.value?.id == c.id,
+                      onTap: () => controller.selectedCategory.value = c,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ),
+        Obx(
+          () => PickerField(
+            label: 'select_categories'.tr,
+            placeholder: 'select_categories'.tr,
+            icon: IconlyLight.discovery,
+            required: true,
+            value: controller.selectedHashtag.value?.localizedName,
+            onTap: () => showPickerSheet(
+              title: 'select_categories'.tr,
+              options: controller.hashtags
+                  .map(
+                    (h) => PickerOption(
+                      label: h.localizedName,
+                      selected: controller.selectedHashtag.value?.id == h.id,
+                      onTap: () => controller.selectedHashtag.value = h,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ),
+        AppTextField(
+          label: 'product_name'.tr,
+          controller: textEditingControllers[0],
+          focusNode: focusNodes[0],
+          nextFocus: focusNodes[1],
+          icon: IconlyLight.edit,
+          required: true,
+        ),
+      ],
+    );
+  }
+
+  // ─── 3. Fiyat ─────────────────────────────────────────────────────────────
+  Widget _priceSection() {
+    return FormSection(
+      icon: IconlyLight.wallet,
+      title: 'price'.tr,
+      children: [
+        AppTextField(
+          label: 'price'.tr,
+          controller: textEditingControllers[1],
+          focusNode: focusNodes[1],
+          nextFocus: focusNodes[2],
+          icon: IconlyLight.wallet,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          hint: '0',
+        ),
+        FieldLabel('select_currency'.tr),
+        Obx(
+          () => Row(
+            children: ['TMT', 'UZS', 'USD'].map((currency) {
+              final bool selected = controller.selectedCurrency.value == currency;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: currency == 'USD' ? 0 : 8),
+                  child: GestureDetector(
+                    onTap: () => controller.selectedCurrency.value = currency,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected ? ColorConstants.kPrimaryColor : ColorConstants.surfaceColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        currency,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: selected ? Colors.white : ColorConstants.kPrimaryColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── 4. Açıklama ──────────────────────────────────────────────────────────
+  Widget _descriptionSection() {
+    return FormSection(
+      icon: IconlyLight.document,
+      title: 'description'.tr,
+      children: [
+        AppTextField(
+          label: 'description'.tr,
+          controller: textEditingControllers[2],
+          focusNode: focusNodes[2],
+          maxLines: 5,
+        ),
+      ],
+    );
+  }
+
+  // ─── 5. Diğer diller ──────────────────────────────────────────────────────
+  Widget _translationsSection(BuildContext context) {
+    const langs = [
       {'code': 'en', 'label': '🇬🇧 English'},
       {'code': 'ru', 'label': '🇷🇺 Русский'},
       {'code': 'ch', 'label': '🇨🇳 中文'},
@@ -490,76 +379,59 @@ class CreateProductView extends StatelessWidget {
       {'code': 'tr', 'label': '🇹🇷 Türkçe'},
     ];
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 15, horizontal: 15),
       decoration: BoxDecoration(
-        borderRadius: BorderRadii.borderRadius20,
-        border: Border.all(color: ColorConstants.kPrimaryColor, width: 2),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: ColorConstants.lineColor),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          leading: Icon(Icons.translate, color: ColorConstants.kPrimaryColor),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+          collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+          leading: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: ColorConstants.kThirdColor.withOpacity(.4),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(Icons.translate_rounded, size: 20, color: ColorConstants.kPrimaryColor),
+          ),
           title: Text(
             'other_languages'.tr,
-            style: TextStyle(
+            style: const TextStyle(
               color: ColorConstants.kPrimaryColor,
-              fontWeight: FontWeight.w600,
-              fontSize: AppFontSizes.getFontSize(4.5),
+              fontWeight: FontWeight.w800,
+              fontSize: 17,
             ),
           ),
-          children: langs.map((lang) => _buildLangFields(lang['code']!, lang['label']!)).toList(),
+          children: langs.map((lang) => _langFields(lang['code']!, lang['label']!)).toList(),
         ),
       ),
     );
   }
 
-  Widget _buildLangFields(String code, String label) {
-    final borderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadii.borderRadius15,
-      borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
-    );
-    final focusBorderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadii.borderRadius15,
-      borderSide: BorderSide(color: ColorConstants.kPrimaryColor, width: 1.5),
-    );
+  Widget _langFields(String code, String label) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: AppFontSizes.getFontSize(4),
-              color: Colors.grey.shade700,
-            ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: ColorConstants.surfaceColor, borderRadius: BorderRadius.circular(12)),
+            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
           ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: descLangControllers[code],
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: 'description'.tr,
-              border: borderDecoration,
-              enabledBorder: borderDecoration,
-              focusedBorder: focusBorderDecoration,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            ),
+          const SizedBox(height: 10),
+          AppTextField(label: 'description'.tr, controller: descLangControllers[code]!, maxLines: 3),
+          AppTextField(
+            label: 'price'.tr,
+            controller: priceLangControllers[code]!,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: priceLangControllers[code],
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: 'price'.tr,
-              border: borderDecoration,
-              enabledBorder: borderDecoration,
-              focusedBorder: focusBorderDecoration,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            ),
-          ),
-          const SizedBox(height: 6),
         ],
       ),
     );

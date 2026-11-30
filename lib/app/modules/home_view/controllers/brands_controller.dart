@@ -42,14 +42,14 @@ class BrandsController extends GetxController {
 
       if (whichPage == 'popular' || whichPage == 'map') {
         final uid = (businessUser.value?.userID ?? 0) != 0 ? businessUser.value!.userID! : (businessUser.value?.user ?? 0);
-        productsFuture.value = _productService.fetchPopularProductsByUserID(uid);
-        print("Menden hartylary aldy ---------------------- productsFuture.value = _productService.fetchPopularProductsByUserID(uid);");
+        productsFuture.value = _productService.fetchPopularProductsByUserID(uid, businessId: businessUser.value?.id);
+        print('Menden hartylary aldy ---------------------- productsFuture.value = _productService.fetchPopularProductsByUserID(uid);');
       } else {
         final userVal = businessUser.value?.user ?? 0;
 
         print('[BrandsController] fetchProducts categoryID=$categoryID userId=$userVal');
-        productsFuture.value = _productService.fetchProducts(categoryID, userVal);
-        print("Menden hartylary aldy ---------------------- productsFuture.value = _productService.fetchProducts(uid);");
+        productsFuture.value = _productService.fetchProducts(categoryID, userVal, businessId: businessUser.value?.id);
+        print('Menden hartylary aldy ---------------------- productsFuture.value = _productService.fetchProducts(uid);');
       }
     } catch (e, stackTrace) {
       print('fetchBusinessUserData ERROR: $e');

@@ -13,6 +13,10 @@ Atelýam is a Flutter community for sharing original clothing and handmade desig
 
 ## Development
 
+Bu Flutter uygulaması çalışma alanındaki `app/` klasöründedir. Yerel Django ve
+Go servisleri `../backend/`, yönetim paneli `../admin-panel/` altındadır;
+Docker Compose dosyası üst klasördedir.
+
 Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) and the toolchain for your target platform. Android builds use JDK 17 with this project's Gradle version. Then run:
 
 ```sh
@@ -23,6 +27,13 @@ flutter run
 Firebase is used for messaging and analytics. Android uses `android/app/google-services.json`; iOS uses its own Firebase configuration. The mobile app also depends on its backend services for account and product data.
 
 The included `third_party/iconly` copy retains the original icon font and glyphs while making the icon definitions compatible with current Flutter versions.
+
+The optional Gemini clothing-analysis prototype reads `GEMINI_API_KEY` from a
+Dart define. For local development, put it in the ignored
+`.local/tryon-defines.json` file and use
+`flutter run --dart-define-from-file=.local/tryon-defines.json`. Without a key,
+this optional feature reports that configuration is missing. Dart defines are
+bundled into the client; a production secret should be kept behind a server API.
 
 ## Checks
 
@@ -35,9 +46,9 @@ The analyzer currently reports legacy style notices. The check above still fails
 
 ## Android release signing
 
-The Android app ID is `com.gurbanov.atelyam`. Android currently declares version `9.0.6 (18)` in `android/app/build.gradle`; `pubspec.yaml` has a different version for Flutter and iOS. Reconcile these versions before publishing a new store update.
+The Android app ID is `com.gurbanov.atelyam`. Android currently declares version `9.0.8 (20)` in `android/app/build.gradle`; Flutter and iOS use the separate version in `pubspec.yaml`.
 
-An Android release requires an upload keystore and a local `android/key.properties` file. Copy [`android/key.properties.example`](android/key.properties.example) and fill it with your own paths and credentials. The properties file and keystore are ignored by Git. A release build intentionally fails when signing information is missing.
+An Android release requires an upload keystore and a local `android/key.properties` file containing `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Use your own signing paths and credentials. The properties file and keystore are ignored by Git. A release build intentionally fails when signing information is missing.
 
 ```sh
 flutter build apk --release

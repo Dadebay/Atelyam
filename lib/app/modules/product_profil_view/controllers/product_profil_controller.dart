@@ -5,10 +5,8 @@ import 'package:atelyam/app/modules/auth_view/controllers/auth_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/widgets.dart';
 import 'package:atelyam/app/product/theme/color_constants.dart';
 import 'package:dio/dio.dart';
-// import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class ProductProfilController extends GetxController {
   final ImageService _imageService = ImageService();
@@ -19,7 +17,7 @@ class ProductProfilController extends GetxController {
   RxInt viewCount = 0.obs;
   RxBool showMoreOptions = false.obs; // New observable for dropdown visibility
 
-  Future<void> fetchImages(final int id, final String mainImage) async {
+  Future<void> fetchImages(int id, String mainImage) async {
     isLoading.value = true;
     try {
       productImages.clear();
@@ -36,7 +34,7 @@ class ProductProfilController extends GetxController {
     }
   }
 
-  Future<void> fetchViewCount(final int id) async {
+  Future<void> fetchViewCount(int id) async {
     try {
       final businessUser = await _imageService.fetchProductById(id);
       if (businessUser != null) {
@@ -52,38 +50,20 @@ class ProductProfilController extends GetxController {
   }
 
   Future<void> checkPermissionAndDownloadImage(String imageURL) async {
-    final Map<Permission, PermissionStatus> statues = await [
-      Permission.storage,
-      Permission.photos,
-    ].request();
+    try {
+      showSnackBar('downloading', 'download_started', ColorConstants.greenColor);
 
-    final PermissionStatus? statusStorage = statues[Permission.storage];
-    final PermissionStatus? statusPhotos = statues[Permission.photos];
+      // These app-specific directories do not require gallery/storage access.
+      final Directory? externalDir = Platform.isAndroid ? await getExternalStorageDirectory() : null;
+      final Directory downloadsDir = externalDir ?? await getApplicationDocumentsDirectory();
+      final Directory dir = Directory('${downloadsDir.path}/Pictures');
+      await dir.create(recursive: true);
+      final String fileName = 'Atelyam_${DateTime.now().toString().replaceAll(RegExp(r'[^\w]'), '_')}.webp';
+      await Dio().download(imageURL, '${dir.path}/$fileName');
 
-    final bool isPermanentlyDenied = statusStorage == PermissionStatus.permanentlyDenied || statusPhotos == PermissionStatus.permanentlyDenied;
-
-    if (isPermanentlyDenied) {
-      showSnackBar('warning', 'storage_permission_denied', ColorConstants.redColor);
-    } else {
-      try {
-        showSnackBar('downloading', 'download_started', ColorConstants.greenColor);
-
-        final Dio dio = Dio();
-        final Directory? downloadsDir = await getExternalStorageDirectory();
-        final String savePath = '${downloadsDir!.path}/Pictures';
-        final Directory dir = Directory(savePath);
-        if (!dir.existsSync()) {
-          dir.createSync(recursive: true);
-        }
-        final String fileName = 'Atelyam_${DateTime.now().toString().replaceAll(RegExp(r'[^\w]'), '_')}.webp';
-        final String fullPath = '$savePath/$fileName';
-        await dio.download(imageURL, fullPath);
-        // await Gal.putImage(fullPath);
-
-        showSnackBar('success', 'downloaded', ColorConstants.kSecondaryColor);
-      } catch (e) {
-        showSnackBar('error', 'image_download_error'.tr, ColorConstants.redColor);
-      }
+      showSnackBar('success', 'downloaded', ColorConstants.kSecondaryColor);
+    } catch (e) {
+      showSnackBar('error', 'image_download_error'.tr, ColorConstants.redColor);
     }
   }
 }

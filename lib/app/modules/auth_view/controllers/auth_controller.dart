@@ -6,12 +6,17 @@ import 'package:atelyam/app/modules/home_view/views/bottom_nav_bar_view.dart';
 import 'package:atelyam/app/modules/settings_view/controllers/settings_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/widgets.dart';
 import 'package:atelyam/app/product/initialize/firebase_analytics_service.dart';
+import 'package:atelyam/app/product/initialize/app_activity_tracker.dart';
 import 'package:atelyam/app/product/theme/color_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AuthController extends GetxController {
-  final RxString ipAddress = 'http://216.250.11.255:7000'.obs;
+  // Override for local testing with --dart-define=ATELYAM_API_BASE_URL=http://localhost:8000
+  final RxString ipAddress = const String.fromEnvironment(
+    'ATELYAM_API_BASE_URL',
+    defaultValue: 'http://216.250.11.255:7000',
+  ).replaceAll(RegExp(r'/$'), '').obs;
   final RxBool justLoggedIn = false.obs;
 
   // Country code selection: TM = +993 (8 digits), UZ = +998 (9 digits)
@@ -26,69 +31,63 @@ class AuthController extends GetxController {
   Future<void> handleAuthAction({
     required String phoneController,
     required String usernameController,
+    required bool isSignUp,
   }) async {
-    final HomeController homeController = Get.find();
-    print(phoneController);
-    print(usernameController);
-    homeController.agreeButton.toggle();
-    final signInService = SignInService();
     final phoneNumber = phoneController;
-    final userName = usernameController;
-    try {
-      final registerResponse = await signInService.register(
-        phoneNumber: phoneNumber,
-        name: userName,
-      );
-      print('registerResponse: $registerResponse');
-      if (registerResponse == 200) {
-        homeController.agreeButton.toggle();
-        // Analytics: yeni kayıt (OTP onayından önce)
-        await FirebaseAnalyticsService.instance().logSignUp(method: 'phone');
-        await Get.to(
-          () => OTPView(phoneNumber: phoneNumber, userName: userName),
-        );
-      } else {
-        final loginResponse = await signInService.login(phone: phoneNumber);
+    final signInService = SignInService();
 
-        if (loginResponse == 200) {
-          homeController.agreeButton.toggle();
-          await Get.to(
-            () => OTPView(
+    try {
+      final response = isSignUp
+          ? await signInService.register(
               phoneNumber: phoneNumber,
-              userName: userName,
-            ),
-          );
-        } else {
-          homeController.agreeButton.toggle();
-          showSnackBar('error', 'errorLogin', ColorConstants.redColor);
+              name: usernameController,
+            )
+          : await signInService.login(phone: phoneNumber);
+
+      if (response == 200) {
+        if (isSignUp) {
+          await FirebaseAnalyticsService.instance().logSignUp(method: 'phone');
         }
+        final settings = Get.find<NewSettingsPageController>();
+        final savedName = settings.phoneNumber.value == phoneNumber
+            ? settings.username.value
+            : '';
+        await Get.to(
+          () => OTPView(
+            phoneNumber: phoneNumber,
+            userName: isSignUp
+                ? usernameController
+                : (savedName.isEmpty ? phoneNumber : savedName),
+          ),
+        );
+      } else if (response == 409 && isSignUp) {
+        showSnackBar('error', 'userExistsLogin', ColorConstants.redColor);
       }
-    } catch (e) {
-      homeController.agreeButton.toggle();
+    } catch (_) {
       showSnackBar('error', 'errorLogin', ColorConstants.redColor);
     }
   }
 
   Future<void> verifyOTP({
     required String phoneNumber,
-    required List<TextEditingController> otpControllers,
+    required String otp,
     required String username,
   }) async {
-    final String otp = otpControllers.map((controller) => controller.text).join();
     if (otp.length == 4) {
-      final response = await SignInService().otpCheck(phoneNumber: phoneNumber, otp: otp);
-      print(response);
-      print(response);
+      final response =
+          await SignInService().otpCheck(phoneNumber: phoneNumber, otp: otp);
       if (response == 200) {
         final homeController = Get.find<HomeController>();
         final settingsController = Get.find<NewSettingsPageController>();
         homeController.selectedIndex.value = 0;
         await settingsController.saveUserData(username, phoneNumber);
+        settingsController.loadFavoriteProducts();
+        await settingsController.syncFavoriteProducts();
         showSnackBar('success', 'successOTP', ColorConstants.kSecondaryColor);
-        await NotificationService().sendDeviceToken();
+        await NotificationService().sendDeviceToken(force: true);
         // Analytics: OTP doğrulandı = giriş tamamlandı
         await FirebaseAnalyticsService.instance().logLogin(method: 'phone_otp');
-        await FirebaseAnalyticsService.instance().setUserId(phoneNumber);
+        await AppActivityTracker.instance.onAuthenticated();
 
         await Get.offAll(() => BottomNavBar());
         // Trigger settings refresh AFTER the new BottomNavBar's widgets are built

@@ -12,15 +12,16 @@ class ConnectionCheckImageCard extends StatelessWidget {
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.9),
-              spreadRadius: 2,
-              blurRadius: 12,
+              color: const Color(0x33092104),
+              spreadRadius: 0,
+              blurRadius: 14,
+              offset: Offset(0, 6),
             ),
           ],
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(22),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(22),
           child: Image(
             image: AssetImage(image),
             fit: BoxFit.cover,

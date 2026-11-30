@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:atelyam/app/product/initialize/local_notifications_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:atelyam/app/data/service/notification_service.dart';
 
 class FirebaseMessagingService {
   FirebaseMessagingService._internal();
@@ -11,8 +14,8 @@ class FirebaseMessagingService {
     required LocalNotificationsService localNotificationsService,
   }) async {
     _localNotificationsService = localNotificationsService;
-    await _handlePushNotificationsToken();
     await _requestPermission();
+    await _handlePushNotificationsToken();
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     FirebaseMessaging.onMessage.listen(_onForegroundMessage);
     FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
@@ -23,24 +26,9 @@ class FirebaseMessagingService {
   }
 
   Future<void> _handlePushNotificationsToken() async {
-    // FCM Token (Android & iOS)
-    final String? fcmToken = await FirebaseMessaging.instance.getToken();
-    print('========== FCM TOKEN ==========');
-    print(fcmToken);
-    print('================================');
-
-    // APNS Token (iOS only)
-    final String? apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-    print('========== APNS TOKEN ==========');
-    print(apnsToken);
-    print('=================================');
-
-    // await NotificationService().sendDeviceToken();
-    FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {
-      print('========== FCM TOKEN (refreshed) ==========');
-      print(fcmToken);
-      print('===========================================');
-      // NotificationService().sendDeviceToken();
+    unawaited(NotificationService().sendDeviceToken());
+    FirebaseMessaging.instance.onTokenRefresh.listen((_) {
+      unawaited(NotificationService().sendDeviceToken(force: true));
     }).onError((error) {});
   }
 

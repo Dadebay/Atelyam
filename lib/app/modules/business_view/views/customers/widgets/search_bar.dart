@@ -1,12 +1,9 @@
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class CustomerSearchBar extends StatelessWidget {
   final TextEditingController controller;
 
-  const CustomerSearchBar({super.key, required this.controller});
+  const CustomerSearchBar({required this.controller, super.key});
 
   @override
   Widget build(BuildContext context) {

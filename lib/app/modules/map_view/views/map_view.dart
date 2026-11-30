@@ -237,12 +237,14 @@ class _MapViewState extends State<MapView> {
             bottom: 24,
             child: Column(
               children: [
-                Obx(() => _MapFab(
-                      icon: Icons.my_location_rounded,
-                      onTap: _controller.goToUserLocation,
-                      color: ColorConstants.kSecondaryColor,
-                      isLoading: _controller.isLocating.value,
-                    )),
+                Obx(
+                  () => _MapFab(
+                    icon: Icons.my_location_rounded,
+                    onTap: _controller.goToUserLocation,
+                    color: ColorConstants.kSecondaryColor,
+                    isLoading: _controller.isLocating.value,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 _MapFab(
                   icon: Icons.add,

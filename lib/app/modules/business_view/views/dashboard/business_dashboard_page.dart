@@ -132,32 +132,34 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                               ),
                             ),
                             // Badge: count of orders with deadlines
-                            Builder(builder: (_) {
-                              final orders = data?.recentOrders ?? [];
-                              final withDl = orders.where((o) => o.deadline != null).length;
-                              if (withDl == 0) return const SizedBox.shrink();
-                              return Positioned(
-                                top: -4,
-                                right: -4,
-                                child: Container(
-                                  width: 18,
-                                  height: 18,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFE53935),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    '$withDl',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
+                            Builder(
+                              builder: (_) {
+                                final orders = data?.recentOrders ?? [];
+                                final withDl = orders.where((o) => o.deadline != null).length;
+                                if (withDl == 0) return const SizedBox.shrink();
+                                return Positioned(
+                                  top: -4,
+                                  right: -4,
+                                  child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFE53935),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '$withDl',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              );
-                            }),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),
@@ -292,48 +294,56 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                         ),
                       )
                     else
-                      ...data.recentOrders.map((order) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: DashOrderCard(
-                              orderId: order.id,
-                              customer: order.clientName,
-                              item: order.orderName,
-                              status: order.status,
-                              price: order.price,
-                              due: order.due,
-                              date: order.date,
-                              currency: currency,
-                              deadline: order.deadline,
-                              onTap: () async {
-                                // DashboardOrder verisini OrderItem'a dönüştürüyoruz
-                                final orderItem = OrderItem(
-                                  id: order.id,
-                                  client: order.client,
-                                  clientName: order.clientName,
-                                  orderName: order.orderName,
-                                  status: order.status,
-                                  price: order.price,
-                                  due: order.due,
-                                  created: order.date,
-                                  deadline: order.deadline,
-                                );
-                                final updated = await Get.to<bool>(
-                                  () => AddOrderPage(
-                                    service: _orderService,
-                                    order: orderItem,
-                                  ),
-                                );
-                                if (updated == true) {
-                                  // Refresh dashboard
-                                  await _dashboardCtrl.refresh();
-                                  // Also refresh other pages (same as BusinessOrdersPage._refreshAllControllers)
-                                  try { Get.find<FinanceController>().loadFinanceData(silent: true); } catch (_) {}
-                                  try { Get.find<AnalyticsController>().refresh(); } catch (_) {}
-                                  try { Get.find<CustomerController>().refresh(); } catch (_) {}
-                                }
-                              },
-                            ),
-                          )),
+                      ...data.recentOrders.map(
+                        (order) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: DashOrderCard(
+                            orderId: order.id,
+                            customer: order.clientName,
+                            item: order.orderName,
+                            status: order.status,
+                            price: order.price,
+                            due: order.due,
+                            date: order.date,
+                            currency: currency,
+                            deadline: order.deadline,
+                            onTap: () async {
+                              // DashboardOrder verisini OrderItem'a dönüştürüyoruz
+                              final orderItem = OrderItem(
+                                id: order.id,
+                                client: order.client,
+                                clientName: order.clientName,
+                                orderName: order.orderName,
+                                status: order.status,
+                                price: order.price,
+                                due: order.due,
+                                created: order.date,
+                                deadline: order.deadline,
+                              );
+                              final updated = await Get.to<bool>(
+                                () => AddOrderPage(
+                                  service: _orderService,
+                                  order: orderItem,
+                                ),
+                              );
+                              if (updated == true) {
+                                // Refresh dashboard
+                                await _dashboardCtrl.refresh();
+                                // Also refresh other pages (same as BusinessOrdersPage._refreshAllControllers)
+                                try {
+                                  Get.find<FinanceController>().loadFinanceData(silent: true);
+                                } catch (_) {}
+                                try {
+                                  Get.find<AnalyticsController>().refresh();
+                                } catch (_) {}
+                                try {
+                                  Get.find<CustomerController>().refresh();
+                                } catch (_) {}
+                              }
+                            },
+                          ),
+                        ),
+                      ),
                   ],
                   const SizedBox(height: 16),
                 ],

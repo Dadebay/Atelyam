@@ -1,148 +1,139 @@
 import 'package:atelyam/app/data/models/category_model.dart';
 import 'package:atelyam/app/modules/auth_view/controllers/auth_controller.dart';
-import 'package:atelyam/app/product/empty_states/empty_states.dart';
 import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'category_hero_image.dart';
+
+/// Kategori listesi kartı: görsel, altta isim ve ürün sayısı.
 class CategoryCard extends StatelessWidget {
-  final Function() onTap;
-  final ScrollableState scrollableState;
-  final keyImage = GlobalKey();
+  final VoidCallback onTap;
   final CategoryModel categoryModel;
-  CategoryCard({
+
+  const CategoryCard({
     required this.onTap,
-    required this.scrollableState,
     required this.categoryModel,
     super.key,
   });
-  final AuthController authController = Get.find();
+
   @override
   Widget build(BuildContext context) {
+    final logo = categoryModel.logo;
+    final hasLogo = logo != null && logo.isNotEmpty && logo != 'null';
+
     return GestureDetector(
       onTap: onTap,
-      child: Hero(
-        tag: categoryModel.name,
-        child: Container(
-          margin: const EdgeInsets.only(top: 20, left: 10, right: 10),
-          height: Get.size.width >= 800 ? 350 : 200,
-          decoration: BoxDecoration(borderRadius: BorderRadii.borderRadius30, color: ColorConstants.kPrimaryColor, boxShadow: [
-            BoxShadow(
-              color: ColorConstants.kPrimaryColor.withOpacity(0.8),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            )
-          ]),
-          child: Material(
-            borderRadius: BorderRadii.borderRadius30,
-            child: ClipRRect(
-              borderRadius: BorderRadii.borderRadius30,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: categoryModel.logo == null
-                        ? const SizedBox.shrink()
-                        : Flow(
-                            delegate: ParallaxFlowDelegate(
-                              scrollable: scrollableState,
-                              itemContext: context,
-                              keyImage: keyImage,
-                            ),
-                            children: [
-                              categoryModel.logo != null && categoryModel.logo!.isNotEmpty && categoryModel.logo! != 'null'
-                                  ? CachedNetworkImage(
-                                      imageUrl: '${authController.ipAddress.value}${categoryModel.logo ?? ''}',
-                                      fit: BoxFit.cover,
-                                      key: keyImage,
-                                      placeholder: (context, url) => EmptyStates().loadingData(),
-                                      errorWidget: (context, url, error) => EmptyStates().noMiniCategoryImage(),
-                                    )
-                                  : EmptyStates().noMiniCategoryImage(),
-                            ],
-                          ),
+      child: Material(
+        color: ColorConstants.kSecondaryColor,
+        borderRadius: BorderRadius.circular(28),
+        elevation: 5,
+        shadowColor: const Color(0x330B2414),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: CategoryHeroImage(
+                categoryId: categoryModel.id,
+                imageUrl: hasLogo
+                    ? '${Get.find<AuthController>().ipAddress.value}$logo'
+                    : null,
+                parallax: true,
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.2, 0.55, 1],
+                  colors: [
+                    Color(0x00000000),
+                    Color(0x22000000),
+                    Color(0xD9000000),
+                  ],
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          Colors.black.withOpacity(0.8),
-                          Colors.transparent,
-                        ],
-                      ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 16,
+              right: 16,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0x3D000000),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0x55FFFFFF)),
+                ),
+                child: const Icon(
+                  Icons.north_east_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    categoryModel.localizedName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      height: 1.15,
+                      letterSpacing: -0.4,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Positioned(
-                    bottom: 20,
-                    left: 20,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          categoryModel.localizedName,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: AppFontSizes.fontSize24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  const SizedBox(height: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0x33FFFFFF),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0x44FFFFFF)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        '${categoryModel.count} ${'count'.tr}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
-                        Text(
-                          "${categoryModel.count} ${"count".tr}",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-}
-
-class ParallaxFlowDelegate extends FlowDelegate {
-  final ScrollableState scrollable;
-  final BuildContext itemContext;
-  final GlobalKey keyImage;
-  ParallaxFlowDelegate({
-    required this.scrollable,
-    required this.itemContext,
-    required this.keyImage,
-  }) : super(repaint: scrollable.position);
-  @override
-  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) => BoxConstraints.tightFor(width: constraints.maxWidth);
-
-  @override
-  void paintChildren(FlowPaintingContext context) {
-    final scrollableBox = scrollable.context.findRenderObject() as RenderBox;
-    final itemBox = itemContext.findRenderObject() as RenderBox;
-    final itemOffset = itemBox.localToGlobal(
-      itemBox.size.centerLeft(Offset.zero),
-      ancestor: scrollableBox,
-    );
-    final viewportDimension = scrollable.position.viewportDimension;
-    final scrollFraction = (itemOffset.dy / viewportDimension).clamp(0, 1);
-    final verticalAlignment = Alignment(0, scrollFraction * 2 - 1);
-    final imageBox = keyImage.currentContext!.findRenderObject() as RenderBox;
-    final childRect = verticalAlignment.inscribe(imageBox.size, Offset.zero & context.size);
-    context.paintChild(
-      0,
-      transform: Transform.translate(
-        offset: Offset(0, childRect.top),
-      ).transform,
-    );
-  }
-
-  @override
-  bool shouldRepaint(ParallaxFlowDelegate oldDelegate) => scrollable != oldDelegate.scrollable || itemContext != oldDelegate.itemContext || keyImage != oldDelegate.keyImage;
 }

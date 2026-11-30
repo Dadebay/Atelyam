@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class OFormCard extends StatelessWidget {
   final List<Widget> children;
 
-  const OFormCard({super.key, required this.children});
+  const OFormCard({required this.children, super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import 'package:atelyam/app/product/custom_widgets/atelyam_shimmer.dart';
 import 'dart:io';
 
 import 'package:atelyam/app/modules/auth_view/controllers/auth_controller.dart';
@@ -7,7 +8,6 @@ import 'package:atelyam/app/product/theme/color_constants.dart';
 import 'package:atelyam/app/product/theme/theme.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
@@ -158,7 +158,7 @@ class WidgetsMine {
       imageUrl: authController.ipAddress.value + image,
       fit: BoxFit.cover,
       fadeInCurve: Curves.ease,
-      placeholder: (context, url) => EmptyStates().loadingData(),
+      placeholder: (context, url) => const AtelyamShimmerBox(),
       errorWidget: (context, url, error) => EmptyStates().noMiniCategoryImage(),
     );
   }

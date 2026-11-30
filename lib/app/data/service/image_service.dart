@@ -43,7 +43,7 @@ class ImageService {
       deviceToken = await FirebaseMessaging.instance.getToken();
     } else {}
 
-    if (deviceToken == null || deviceToken.isEmpty) {
+    if (deviceToken!.isEmpty) {
       deviceToken = 'unknown_device'; // Or provide a default value.
     }
     try {

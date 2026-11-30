@@ -79,44 +79,54 @@ class _BannersState extends State<Banners> {
       key: ValueKey(banners.hashCode),
       itemCount: banners.length,
       itemBuilder: (context, index, count) {
-        return BannerCard(banner: banners[index]);
+        return BannerCard(
+          banner: banners[index],
+          elevated: true,
+          margin: const EdgeInsets.fromLTRB(5, 8, 5, 26),
+        );
       },
       options: CarouselOptions(
+        viewportFraction: sizeValue ? 0.8 : 0.9,
+        enlargeCenterPage: true,
+        enlargeFactor: 0.14,
+        enlargeStrategy: CenterPageEnlargeStrategy.zoom,
         onPageChanged: (index, reason) {
           setState(() {
             _carouselSelectedIndex = index;
           });
         },
-        height: sizeValue ? 400 : 210,
-        viewportFraction: 1.0,
+        height: sizeValue ? 420 : 228,
         autoPlay: true,
         scrollPhysics: const BouncingScrollPhysics(),
         autoPlayCurve: Curves.fastLinearToSlowEaseIn,
-        autoPlayAnimationDuration: const Duration(milliseconds: 2000),
+        autoPlayInterval: const Duration(seconds: 5),
+        autoPlayAnimationDuration: const Duration(milliseconds: 900),
       ),
     );
   }
 
   Widget _buildDots(List<BannerModel> banners, bool sizeValue) {
-    return SizedBox(
-      height: sizeValue ? 40 : 20,
-      width: Get.size.width,
+    if (banners.length < 2) {
+      return const SizedBox(height: 4);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(banners.length, (index) => _buildDot(index, sizeValue)),
-      ),
-    );
-  }
-
-  Widget _buildDot(int index, bool sizeValue) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: sizeValue ? 8 : 4),
-      height: _carouselSelectedIndex == index ? (sizeValue ? 22 : 16) : (sizeValue ? 16 : 10),
-      width: _carouselSelectedIndex == index ? (sizeValue ? 21 : 15) : (sizeValue ? 16 : 10),
-      decoration: BoxDecoration(
-        color: _carouselSelectedIndex == index ? Colors.transparent : ColorConstants.kSecondaryColor,
-        shape: BoxShape.circle,
-        border: _carouselSelectedIndex == index ? Border.all(color: ColorConstants.kPrimaryColor, width: 3) : Border.all(color: Colors.white),
+        children: List.generate(banners.length, (index) {
+          final active = _carouselSelectedIndex == index;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            height: 6,
+            width: active ? 20 : 6,
+            decoration: BoxDecoration(
+              color: active ? ColorConstants.kPrimaryColor : ColorConstants.lineColor,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          );
+        }),
       ),
     );
   }

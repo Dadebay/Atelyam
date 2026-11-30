@@ -44,9 +44,9 @@ class OrderCard extends StatelessWidget {
   final bool isDeleting;
 
   const OrderCard({
-    super.key,
     required this.order,
     required this.currency,
+    super.key,
     this.onTap,
     this.onDelete,
     this.isDeleting = false,

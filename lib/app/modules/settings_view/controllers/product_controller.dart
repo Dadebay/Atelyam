@@ -7,6 +7,7 @@ import 'package:atelyam/app/data/models/business_user_model.dart';
 import 'package:atelyam/app/data/models/hashtag_model.dart';
 import 'package:atelyam/app/data/service/auth_service.dart';
 import 'package:atelyam/app/data/service/business_category_service.dart';
+import 'package:atelyam/app/data/service/business_user_service.dart';
 import 'package:atelyam/app/data/service/hashtag_service.dart';
 import 'package:atelyam/app/modules/auth_view/controllers/auth_controller.dart';
 import 'package:atelyam/app/modules/home_view/controllers/home_controller.dart';
@@ -27,6 +28,7 @@ class ProductController extends GetxController {
   final maxImageCount = 4; // Maksimum resim sayısı
   Rx<BusinessCategoryModel?> selectedCategory = Rx<BusinessCategoryModel?>(null);
   Rx<HashtagModel?> selectedHashtag = Rx<HashtagModel?>(null);
+  Rx<int?> selectedBusinessId = Rx<int?>(null);
   Rx<File?> selectedImage = Rx<File?>(null);
   RxList<File?> selectedImages = RxList<File?>([]); // 1. Değişiklik: Liste yapısı
   RxList<String?> selectedImagesEditProduct = RxList<String?>([]); // 1. Değişiklik: Liste yapısı
@@ -136,6 +138,16 @@ class ProductController extends GetxController {
       showSnackBar('error', 'fill_all_fields'.tr, ColorConstants.redColor);
       return;
     }
+    final businesses = await BusinessUserService().getMyStatus();
+    if (businesses == null || businesses.isEmpty) {
+      showSnackBar('error', 'no_business_account'.tr, ColorConstants.redColor);
+      return;
+    }
+    final businessId = selectedBusinessId.value ?? (businesses.length == 1 ? businesses.first.id : null);
+    if (businessId == null || !businesses.any((business) => business.id == businessId)) {
+      showSnackBar('error', 'fill_all_fields'.tr, ColorConstants.redColor);
+      return;
+    }
 
     homeController.agreeButton.toggle();
     final token = await Auth().getToken();
@@ -151,6 +163,7 @@ class ProductController extends GetxController {
       });
 
       request.fields.addAll({
+        'business_id': businessId.toString(),
         'category_id': selectedCategory.value!.id.toString(),
         'hashtag_id': selectedHashtag.value!.id.toString(),
         'name': nameController,
@@ -469,6 +482,7 @@ class ProductController extends GetxController {
       'Content-Type': 'multipart/form-data',
     };
     final dio.FormData formData = dio.FormData.fromMap({
+      'business_id': businessUser.id?.toString() ?? '',
       'businessName': businessUser.businessName ?? '',
       'businessPhone': businessUser.businessPhone ?? '',
       'description': businessUser.description ?? '',
@@ -542,14 +556,14 @@ class ProductController extends GetxController {
     }
   }
 
-  Future<void> deleteBusiness() async {
+  Future<void> deleteBusiness(int businessId) async {
     final token = await Auth().getToken();
     final headers = {
       'Authorization': 'Bearer $token',
     };
     try {
       final response = await http.delete(
-        Uri.parse('${authController.ipAddress.value}/mobile/deleteBusiness/'),
+        Uri.parse('${authController.ipAddress.value}/mobile/deleteBusiness/?business_id=$businessId'),
         headers: headers,
       );
       if (response.statusCode == 200) {

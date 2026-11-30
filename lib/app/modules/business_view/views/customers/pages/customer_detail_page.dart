@@ -1,8 +1,5 @@
 import 'package:atelyam/app/modules/business_view/views/business_currency_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:get/get.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../models/client_model.dart';
@@ -15,10 +12,10 @@ class CustomerDetailPage extends StatefulWidget {
   final VoidCallback onChanged;
 
   const CustomerDetailPage({
-    super.key,
     required this.client,
     required this.service,
     required this.onChanged,
+    super.key,
   });
 
   @override

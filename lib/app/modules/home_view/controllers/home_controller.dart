@@ -15,6 +15,8 @@ class HomeController extends GetxController {
   RxString activeFilter = 'last'.obs;
   RxBool agreeButton = false.obs;
   RxInt selectedIndex = 0.obs;
+  // Gözleg başlığındaki telefon düğmesi, alt çubuk sayfasındaki telefon listesini açar.
+  void Function()? showPhoneSheet;
   RxInt carouselSelectedIndex = 0.obs;
   RxInt currentPage = 1.obs;
   RxBool isFilterExpanded = false.obs;

@@ -50,7 +50,7 @@ class LocalNotificationsService {
       iOS: _iosInitializationSettings,
     );
     await _flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         print('Foreground notification has been tapped: ${response.payload}');
       },
@@ -79,10 +79,10 @@ class LocalNotificationsService {
       iOS: iosDetails,
     );
     await _flutterLocalNotificationsPlugin.show(
-      _notificationIdCounter++,
-      title,
-      body,
-      notificationDetails,
+      id: _notificationIdCounter++,
+      title: title,
+      body: body,
+      notificationDetails: notificationDetails,
       payload: payload,
     );
   }
@@ -127,10 +127,10 @@ class LocalNotificationsService {
       );
       const iosDetails = DarwinNotificationDetails();
       await _flutterLocalNotificationsPlugin.show(
-        orderId * 10,
-        orderName,
-        urgencyText,
-        NotificationDetails(android: androidDetails, iOS: iosDetails),
+        id: orderId * 10,
+        title: orderName,
+        body: urgencyText,
+        notificationDetails: NotificationDetails(android: androidDetails, iOS: iosDetails),
         payload: 'order_$orderId',
       );
       print('🔔 Fired immediate notification for order $orderId ($daysUntilDeadline days until deadline)');
@@ -159,11 +159,11 @@ class LocalNotificationsService {
       final notifDetails = NotificationDetails(android: androidDetails, iOS: iosDetails);
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        notifId,
-        orderName,
-        _deadlineBody(langCode, clientName, daysBefore),
-        tzScheduled,
-        notifDetails,
+        id: notifId,
+        title: orderName,
+        body: _deadlineBody(langCode, clientName, daysBefore),
+        scheduledDate: tzScheduled,
+        notificationDetails: notifDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: 'order_$orderId',
       );
@@ -204,10 +204,10 @@ class LocalNotificationsService {
   /// Cancels all deadline reminder notifications for the given order.
   Future<void> cancelDeadlineNotifications(int orderId, {List<int> daysBeforeList = const [3, 2, 1]}) async {
     // Cancel the immediate notification (id = orderId * 10 + 0)
-    await _flutterLocalNotificationsPlugin.cancel(orderId * 10);
+    await _flutterLocalNotificationsPlugin.cancel(id: orderId * 10);
     for (final daysBefore in daysBeforeList) {
       final notifId = orderId * 10 + daysBefore;
-      await _flutterLocalNotificationsPlugin.cancel(notifId);
+      await _flutterLocalNotificationsPlugin.cancel(id: notifId);
     }
     print('🗑️ Cancelled deadline notifications for order $orderId');
   }

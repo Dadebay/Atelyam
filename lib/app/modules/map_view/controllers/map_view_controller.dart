@@ -223,18 +223,20 @@ class MapViewController extends GetxController {
         if (lat == null || lon == null) continue;
 
         final userId = map['user'] as int? ?? 0;
-        all.add(BusinessUserModel(
-          id: userId,
-          userID: userId,
-          user: userId,
-          businessName: map['businessName'] as String? ?? '',
-          businessPhone: '',
-          backPhoto: map['back_photo'] as String? ?? '',
-          description: '',
-          title: 0,
-          lat: lat,
-          long: lon,
-        ));
+        all.add(
+          BusinessUserModel(
+            id: userId,
+            userID: userId,
+            user: userId,
+            businessName: map['businessName'] as String? ?? '',
+            businessPhone: '',
+            backPhoto: map['back_photo'] as String? ?? '',
+            description: '',
+            title: 0,
+            lat: lat,
+            long: lon,
+          ),
+        );
       }
 
       // Tekrar edenleri user id'ye göre filtrele
@@ -278,7 +280,7 @@ class MapViewController extends GetxController {
   }
 
   Future<bool> _handleLocationPermission() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) return false;
 
     LocationPermission permission = await Geolocator.checkPermission();

@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
@@ -84,9 +81,12 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       final url = Uri.parse(
         'https://nominatim.openstreetmap.org/reverse?lat=${loc.latitude}&lon=${loc.longitude}&format=json&accept-language=tk',
       );
-      final response = await http.get(url, headers: {
-        'User-Agent': 'AtelyamApp/1.0',
-      });
+      final response = await http.get(
+        url,
+        headers: {
+          'User-Agent': 'AtelyamApp/1.0',
+        },
+      );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final displayName = data['display_name'] as String?;
@@ -269,10 +269,12 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                onPressed: () => Get.back(result: {
-                  'location': _selectedLocation,
-                  'address': _addressText,
-                }),
+                onPressed: () => Get.back(
+                  result: {
+                    'location': _selectedLocation,
+                    'address': _addressText,
+                  },
+                ),
                 icon: const Icon(Icons.check, color: Colors.white),
                 label: Text(
                   'save_location'.tr,

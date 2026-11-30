@@ -36,7 +36,11 @@ class MyProductCard extends StatelessWidget {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: productModel.status.toString().toLowerCase() == 'true' ? Colors.grey.shade200 : ColorConstants.whiteMainColor,
+                color: productModel.status.toString().toLowerCase() == 'true'
+                    ? Colors.grey.shade200
+                    : productModel.status.toString().toLowerCase() == 'null'
+                        ? Colors.red.shade50
+                        : ColorConstants.whiteMainColor,
                 borderRadius: BorderRadii.borderRadius25,
               ),
             ),
@@ -69,6 +73,8 @@ class MyProductCard extends StatelessWidget {
                 ),
                 productModel.status.toString().toLowerCase() == 'true'
                     ? waitingDesign()
+                    : productModel.status.toString().toLowerCase() == 'null'
+                        ? rejectedDesign()
                     : Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,6 +141,21 @@ class MyProductCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Expanded rejectedDesign() {
+    return Expanded(
+      child: Center(
+        child: Text(
+          'rejected'.tr,
+          style: TextStyle(
+            color: ColorConstants.redColor,
+            fontWeight: FontWeight.bold,
+            fontSize: AppFontSizes.getFontSize(4.5),
+          ),
+        ),
       ),
     );
   }

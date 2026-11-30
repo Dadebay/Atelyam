@@ -1,8 +1,4 @@
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../models/measurement_type.dart';
 import '../services/client_service.dart';
@@ -11,7 +7,7 @@ import '../widgets/form_widgets.dart';
 class AddCustomerPage extends StatefulWidget {
   final ClientService service;
 
-  const AddCustomerPage({super.key, required this.service});
+  const AddCustomerPage({required this.service, super.key});
 
   @override
   State<AddCustomerPage> createState() => _AddCustomerPageState();

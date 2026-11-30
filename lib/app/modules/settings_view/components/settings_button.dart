@@ -1,62 +1,95 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:atelyam/app/product/theme/color_constants.dart';
 import 'package:atelyam/app/product/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:iconly/iconly.dart';
 
+/// Profil/ayarlar listesindeki satır: yuvarlatılmış ikon kutusu + başlık + ok.
 class SettingsButton extends StatelessWidget {
   final String name;
   final Function() onTap;
   final Widget icon;
   final bool? lang;
+
+  /// Çıkış gibi riskli satırlar için kırmızı vurgu.
+  final bool destructive;
+
   const SettingsButton({
     required this.name,
     required this.onTap,
     required this.icon,
     super.key,
     this.lang,
+    this.destructive = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final Color accent = destructive ? ColorConstants.redColor : ColorConstants.kSecondaryColor;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: ListTile(
-        onTap: onTap,
-        tileColor: ColorConstants.whiteMainColor,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadii.borderRadius15,
-        ),
-        minVerticalPadding: 23,
-        title: Text(
-          name.tr,
-          overflow: TextOverflow.ellipsis,
-          maxLines: 1,
-          style: const TextStyle(
-            color: Colors.black,
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Material(
+        color: destructive ? const Color(0xFFFFF4F4) : ColorConstants.whiteMainColor,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: destructive ? const Color(0xFFFFD9DB) : ColorConstants.lineColor),
+            ),
+            child: Row(
+              children: [
+                _leading(accent),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    name.tr,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: destructive ? ColorConstants.redColor : ColorConstants.darkMainColor,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (!destructive)
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(color: ColorConstants.surfaceColor, shape: BoxShape.circle),
+                    child: const Icon(Icons.chevron_right_rounded, size: 20, color: ColorConstants.kPrimaryColor),
+                  ),
+              ],
+            ),
           ),
-        ),
-        leading: _buildLeadingIcon(),
-        trailing: const Icon(
-          IconlyLight.arrow_right_circle,
-          color: ColorConstants.kPrimaryColor,
         ),
       ),
     );
   }
 
-  Widget _buildLeadingIcon() {
+  Widget _leading(Color accent) {
     if (lang == true) {
-      return _buildLanguageIcon();
-    } else {
-      return _buildCustomIcon();
+      return _languageIcon();
     }
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: destructive ? const Color(0xFFFFE3E4) : ColorConstants.kThirdColor.withValues(alpha: .35),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: IconTheme(
+        data: IconThemeData(color: accent, size: 22),
+        child: Center(child: icon),
+      ),
+    );
   }
 
-  Widget _buildLanguageIcon() {
+  Widget _languageIcon() {
     String iconPath;
     switch (Get.locale!.languageCode) {
       case 'tm':
@@ -78,44 +111,20 @@ class SettingsButton extends StatelessWidget {
         iconPath = Assets.uzbekLangIcon;
         break;
       default:
-        iconPath = Assets.englishLangIcon; // Varsayılan olarak İngilizce
+        iconPath = Assets.englishLangIcon;
     }
-
     return Container(
-      padding: const EdgeInsets.all(1),
+      width: 46,
+      height: 46,
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: ColorConstants.kThirdColor.withOpacity(0.2),
-        border: Border.all(
-          color: ColorConstants.kSecondaryColor.withOpacity(0.4),
-          width: 1,
-        ),
-        borderRadius: BorderRadii.borderRadius18,
+        color: ColorConstants.kThirdColor.withValues(alpha: .35),
+        borderRadius: BorderRadius.circular(15),
       ),
-      width: 45,
-      height: 45,
       child: ClipRRect(
-        borderRadius: BorderRadii.borderRadius18,
-        child: SvgPicture.asset(
-          iconPath,
-          fit: BoxFit.cover,
-        ),
+        borderRadius: BorderRadius.circular(13),
+        child: SvgPicture.asset(iconPath, fit: BoxFit.cover),
       ),
-    );
-  }
-
-  // Diğer ikonları oluşturur.
-  Widget _buildCustomIcon() {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: ColorConstants.kThirdColor.withOpacity(0.2),
-        border: Border.all(
-          color: ColorConstants.kSecondaryColor.withOpacity(0.3),
-          width: 1,
-        ),
-        borderRadius: BorderRadii.borderRadius18,
-      ),
-      child: icon,
     );
   }
 }

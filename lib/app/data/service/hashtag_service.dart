@@ -22,7 +22,7 @@ class HashtagService {
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
-        print("-------- Hashtag API Response ----------------------------------------------------------------");
+        print('-------- Hashtag API Response ----------------------------------------------------------------');
         final token = await Auth().getToken();
         print(token);
         print(response.body);

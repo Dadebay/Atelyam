@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class CFormCard extends StatelessWidget {
   final List<Widget> children;
 
-  const CFormCard({super.key, required this.children});
+  const CFormCard({required this.children, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -86,10 +86,10 @@ class StatBox extends StatelessWidget {
   final Color valueColor;
 
   const StatBox({
-    super.key,
     required this.label,
     required this.value,
     required this.valueColor,
+    super.key,
   });
 
   @override

@@ -18,6 +18,11 @@ class HomeShimmer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              height: 48,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            ),
             BannerShimmer(),
             _CategoryRowShimmer(),
             _BusinessUsersShimmer(),
@@ -42,11 +47,11 @@ class BannerShimmer extends StatelessWidget {
       baseColor: _base,
       highlightColor: _highlight,
       child: Container(
-        margin: const EdgeInsets.all(15),
-        height: 210,
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        height: 190,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     );
@@ -61,14 +66,10 @@ class _CategoryRowShimmer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
+          padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
           child: Container(width: 160, height: 20, decoration: _pill()),
         ),
-        Container(
-          height: 110,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: const CategoryShimmer(),
-        ),
+        const SizedBox(height: 118, child: CategoryShimmer()),
       ],
     );
   }
@@ -92,34 +93,22 @@ class CategoryShimmer extends StatelessWidget {
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         itemCount: _textWidths.length,
-        itemBuilder: (_, i) => Container(
-          margin: const EdgeInsets.symmetric(horizontal: 7, vertical: 14),
-          padding: const EdgeInsets.only(left: 6, right: 12, top: 6, bottom: 6),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        itemBuilder: (_, i) => SizedBox(
+          width: 84,
+          child: Column(
             children: [
               Container(
-                width: 50,
-                height: 50,
-                margin: const EdgeInsets.only(right: 10),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                ),
+                width: 68,
+                height: 68,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
               ),
+              const SizedBox(height: 10),
               Container(
-                width: _textWidths[i],
-                height: 14,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
-                ),
+                width: _textWidths[i] * 0.7,
+                height: 10,
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5)),
               ),
             ],
           ),
@@ -149,9 +138,9 @@ class BusinessUsersShimmer extends StatelessWidget {
 class _BusinessUsersShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final double height = MediaQuery.of(context).size.height * 0.43;
+    const double height = 224;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(top: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -166,14 +155,14 @@ class _BusinessUsersShimmer extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: 3,
-              separatorBuilder: (_, __) => const SizedBox(width: 16),
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (_, __) => Container(
-                width: MediaQuery.of(context).size.width * 0.65,
+                width: 168,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(20),
                 ),
               ),
             ),
@@ -189,7 +178,7 @@ class _ProductsShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 26, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: List.generate(2, (_) => _productSection()),

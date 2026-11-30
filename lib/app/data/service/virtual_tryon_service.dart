@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 class VirtualTryOnService {
   final Dio _dio = Dio();
 
-  // Google Gemini API Key - AI Studio'dan aldığınız key
-  static const String _geminiApiKey = 'AIzaSyCNrlZB7mdyREpqhMHpBd0tqXRAxW2airw';
+  // Supplied through an ignored local Dart define file at build time.
+  static const String _geminiApiKey = String.fromEnvironment('GEMINI_API_KEY');
 
   // Gemini 2.0 Flash Model (Görüntü analizi için)
   static const String _geminiApiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent';
@@ -18,6 +18,9 @@ class VirtualTryOnService {
     required String garmentImagePath,
     required String personImagePath,
   }) async {
+    if (_geminiApiKey.isEmpty) {
+      throw StateError('Sanal deneme için API yapılandırması eksik.');
+    }
     try {
       debugPrint('🎨 Google Gemini kullanılıyor...');
 
@@ -61,27 +64,27 @@ class VirtualTryOnService {
               'parts': [
                 {
                   'text':
-                      'Analyze these two images: the first is a clothing item, the second is a person. Describe how the clothing would look on this person. Consider fit, style compatibility, and overall appearance.'
+                      'Analyze these two images: the first is a clothing item, the second is a person. Describe how the clothing would look on this person. Consider fit, style compatibility, and overall appearance.',
                 },
                 {
                   'inline_data': {
                     'mime_type': 'image/jpeg',
                     'data': garmentBase64,
-                  }
+                  },
                 },
                 {
                   'inline_data': {
                     'mime_type': 'image/jpeg',
                     'data': personBase64,
-                  }
+                  },
                 }
-              ]
+              ],
             }
           ],
           'generationConfig': {
             'temperature': 0.4,
             'maxOutputTokens': 1000,
-          }
+          },
         },
       );
 

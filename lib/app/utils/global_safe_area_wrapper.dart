@@ -12,8 +12,8 @@ class GlobalSafeAreaWrapper extends StatelessWidget {
   final bool right;
 
   const GlobalSafeAreaWrapper({
-    super.key,
     required this.child,
+    super.key,
     this.top = false,
     this.bottom = true,
     this.left = true,

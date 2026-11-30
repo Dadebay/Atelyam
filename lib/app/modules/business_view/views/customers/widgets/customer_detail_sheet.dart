@@ -15,10 +15,10 @@ class CustomerDetailSheet extends StatefulWidget {
   final VoidCallback onChanged;
 
   const CustomerDetailSheet({
-    super.key,
     required this.client,
     required this.service,
     required this.onChanged,
+    super.key,
   });
 
   @override

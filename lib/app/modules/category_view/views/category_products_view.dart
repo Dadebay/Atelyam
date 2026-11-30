@@ -1,6 +1,10 @@
+import 'package:atelyam/app/modules/category_view/components/category_hero_image.dart';
+import 'package:atelyam/app/data/service/visit_tracker.dart';
 import 'package:atelyam/app/modules/category_view/controllers/category_controller.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
+import 'package:atelyam/app/product/custom_widgets/product_tile.dart';
 import 'package:atelyam/app/product/custom_widgets/transparent_app_bar.dart';
+import 'package:atelyam/app/utils/adaptive_layout.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 
@@ -19,11 +23,13 @@ class _CategoryProductViewState extends State<CategoryProductView> {
   @override
   void initState() {
     super.initState();
+    VisitTracker.instance.record('category', widget.categoryModel.id);
     _categoryController.initializeProducts(widget.categoryModel.id);
   }
 
   @override
   Widget build(BuildContext context) {
+    final headerHeight = MediaQuery.sizeOf(context).height * 0.15;
     return WillPopScope(
       onWillPop: () async {
         print('🔴 CategoryProductView: WillPop - Clearing focus');
@@ -33,102 +39,101 @@ class _CategoryProductViewState extends State<CategoryProductView> {
       },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        body: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _imagePart(),
-            ),
-            TransparentAppBar(
-              title: widget.categoryModel.localizedName,
-              removeLeading: false,
-              color: ColorConstants.whiteMainColor,
-              actions: [
-                Obx(
-                  () => Container(
-                    margin: EdgeInsets.only(right: 16),
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white30,
-                      borderRadius: BorderRadii.borderRadius10,
-                      border: Border.all(
-                        color: ColorConstants.whiteMainColor,
-                        width: 1,
+        body: AdaptiveLayout.centeredContent(
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _imagePart(headerHeight),
+              ),
+              TransparentAppBar(
+                title: widget.categoryModel.localizedName,
+                removeLeading: false,
+                color: ColorConstants.whiteMainColor,
+                actions: [
+                  Obx(
+                    () => Container(
+                      margin: EdgeInsets.only(right: 16),
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white30,
+                        borderRadius: BorderRadii.borderRadius10,
+                        border: Border.all(
+                          color: ColorConstants.whiteMainColor,
+                          width: 1,
+                        ),
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        iconSize: 26,
+                        icon: Icon(
+                          _categoryController.isFilterExpanded.value
+                              ? Icons.close
+                              : IconlyLight.filter,
+                          color: ColorConstants.whiteMainColor,
+                        ),
+                        onPressed: () {
+                          _showFilterBottomSheet(context);
+                        },
                       ),
                     ),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      iconSize: 26,
-                      icon: Icon(
-                        _categoryController.isFilterExpanded.value ? Icons.close : IconlyLight.filter,
-                        color: ColorConstants.whiteMainColor,
+                  ),
+                ],
+              ),
+              Positioned(
+                top: headerHeight,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: ColorConstants.whiteMainColor,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(30),
+                        topRight: Radius.circular(30),
                       ),
-                      onPressed: () {
-                        _showFilterBottomSheet(context);
+                    ),
+                    child: Obx(
+                      () {
+                        if (_categoryController.isLoadingProducts.value) {
+                          return EmptyStates().loadingData();
+                        } else if (_categoryController.allProducts.isEmpty) {
+                          return EmptyStates().noDataAvailablePage(
+                            textColor: ColorConstants.darkMainColor,
+                          );
+                        } else {
+                          return _buildProductGrid();
+                        }
                       },
                     ),
                   ),
                 ),
-              ],
-            ),
-            Positioned(
-              top: Get.size.height * 0.15,
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(30),
-                  topRight: Radius.circular(30),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  decoration: BoxDecoration(
-                    color: ColorConstants.whiteMainColor,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30),
-                    ),
-                  ),
-                  child: Obx(
-                    () {
-                      if (_categoryController.isLoadingProducts.value) {
-                        return EmptyStates().loadingData();
-                      } else if (_categoryController.allProducts.isEmpty) {
-                        return EmptyStates().noDataAvailablePage(
-                          textColor: ColorConstants.darkMainColor,
-                        );
-                      } else {
-                        return _buildProductGrid();
-                      }
-                    },
-                  ),
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  SizedBox _imagePart() {
+  SizedBox _imagePart(double headerHeight) {
+    final logo = widget.categoryModel.logo;
+    final hasLogo = logo != null && logo.isNotEmpty && logo != 'null';
     return SizedBox(
-      height: Get.size.height * 0.60,
-      child: Hero(
-        tag: widget.categoryModel.name, // Hero tag her zaman sabit name olmalı
-        child: ClipRRect(
-          borderRadius: BorderRadii.borderRadius30,
-          child: CachedNetworkImage(
-            imageUrl: '${authController.ipAddress.value}${widget.categoryModel.logo ?? ''}',
-            fit: BoxFit.cover,
-            placeholder: (context, url) => EmptyStates().loadingData(),
-            errorWidget: (context, url, error) => EmptyStates().noMiniCategoryImage(),
-          ),
-        ),
+      height: headerHeight,
+      child: CategoryHeroImage(
+        categoryId: widget.categoryModel.id,
+        imageUrl: hasLogo ? '${authController.ipAddress.value}$logo' : null,
+        borderRadius: BorderRadii.borderRadius30,
       ),
     );
   }
@@ -138,59 +143,39 @@ class _CategoryProductViewState extends State<CategoryProductView> {
       controller: _categoryController.refreshController,
       enablePullUp: true,
       scrollDirection: Axis.vertical,
-      onRefresh: () => _categoryController.refreshProducts(widget.categoryModel.id),
+      onRefresh: () =>
+          _categoryController.refreshProducts(widget.categoryModel.id),
       onLoading: () {
         print('🔵 Loading more products...');
         _categoryController.loadMoreProducts(widget.categoryModel.id);
       },
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Container(
-          margin: const EdgeInsets.only(top: 10),
-          child: MasonryGridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-            ),
-            itemCount: _categoryController.allProducts.length,
-            mainAxisSpacing: 15,
-            crossAxisSpacing: 15,
-            itemBuilder: (context, index) {
-              return _buildCard(
-                index: index,
-                product: _categoryController.allProducts[index],
-              );
-            },
+      child: LayoutBuilder(
+        builder: (context, constraints) => MasonryGridView.builder(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            1,
+            18,
+            1,
+            MediaQuery.paddingOf(context).bottom + 16,
           ),
-        ),
-      ),
-    );
-  }
-
-  static final _cardShadow = [
-    BoxShadow(
-      color: ColorConstants.kPrimaryColor.withOpacity(0.8),
-      blurRadius: 10,
-      offset: const Offset(0, 5),
-    )
-  ];
-
-  Widget _buildCard({
-    required int index,
-    required ProductModel product,
-  }) {
-    return RepaintBoundary(
-      child: Container(
-        height: index % 2 == 0 ? 250 : 200,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadii.borderRadius20,
-          boxShadow: _cardShadow,
-        ),
-        child: DiscoveryCard(
-          productModel: product,
-          homePageStyle: false,
+          gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: AdaptiveLayout.gridColumns(
+              constraints.maxWidth,
+              horizontalPadding: 0,
+            ),
+          ),
+          itemCount: _categoryController.allProducts.length,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          itemBuilder: (context, index) {
+            return AspectRatio(
+              aspectRatio: ProductTile.aspectRatio,
+              child: DiscoveryCard(
+                productModel: _categoryController.allProducts[index],
+                homePageStyle: false,
+              ),
+            );
+          },
         ),
       ),
     );
@@ -261,7 +246,9 @@ class _CategoryProductViewState extends State<CategoryProductView> {
           style: TextStyle(
             color: ColorConstants.darkMainColor,
             fontSize: AppFontSizes.fontSize16,
-            fontWeight: _categoryController.selectedFilter.value == value ? FontWeight.bold : FontWeight.w400,
+            fontWeight: _categoryController.selectedFilter.value == value
+                ? FontWeight.bold
+                : FontWeight.w400,
           ),
         ),
         value: value,

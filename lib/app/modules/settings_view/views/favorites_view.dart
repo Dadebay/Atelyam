@@ -1,61 +1,68 @@
-import 'package:atelyam/app/modules/discovery_view/components/discovery_card.dart';
-import 'package:atelyam/app/modules/settings_view/controllers/settings_controller.dart';
-import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/empty_states/empty_states.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:get/get.dart';
+import 'dart:async';
 
-class FavoritesView extends StatelessWidget {
-  FavoritesView({super.key});
+import 'package:atelyam/app/modules/settings_view/controllers/settings_controller.dart';
+import 'package:atelyam/app/modules/settings_view/components/profile_app_bar.dart';
+import 'package:atelyam/app/product/custom_widgets/index.dart';
+import 'package:atelyam/app/product/custom_widgets/product_tile.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:atelyam/app/utils/adaptive_layout.dart';
+
+class FavoritesView extends StatefulWidget {
+  const FavoritesView({super.key});
+
+  @override
+  State<FavoritesView> createState() => _FavoritesViewState();
+}
+
+class _FavoritesViewState extends State<FavoritesView> {
   final NewSettingsPageController settingsController = Get.put(NewSettingsPageController());
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(settingsController.syncFavoriteProducts());
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'favorites'.tr,
-          style: TextStyle(
-            color: ColorConstants.whiteMainColor,
-            fontFamily: 'Gilroy',
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            IconlyLight.arrow_left_circle,
-            color: ColorConstants.whiteMainColor,
-          ),
-          onPressed: () {
-            Get.back();
-          },
-        ),
-        backgroundColor: ColorConstants.kSecondaryColor,
-        centerTitle: true,
-      ),
-      body: Obx(() {
-        if (settingsController.favoriteProducts.isEmpty) {
-          return Center(child: EmptyStates().noFavoritesFound());
-        }
+      backgroundColor: ColorConstants.whiteMainColor,
+      appBar: ProfileAppBar(title: 'favorites'.tr),
+      body: AdaptiveLayout.centeredContent(
+        child: Obx(() {
+          if (settingsController.favoriteProducts.isEmpty) {
+            return Center(child: EmptyStates().noFavoritesFound());
+          }
 
-        return MasonryGridView.builder(
-          gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          itemCount: settingsController.favoriteProducts.length,
-          mainAxisSpacing: 15.0,
-          crossAxisSpacing: 15.0,
-          itemBuilder: (BuildContext context, int index) {
-            final product = settingsController.favoriteProducts[index];
-            return Container(
-              height: index % 2 == 0 ? 250 : 300,
-              child: DiscoveryCard(productModel: product, homePageStyle: false),
-            );
-          },
-        );
-      }),
+          return LayoutBuilder(
+            builder: (context, constraints) => MasonryGridView.builder(
+              gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: AdaptiveLayout.gridColumns(
+                  constraints.maxWidth,
+                  horizontalPadding: 20,
+                ),
+              ),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+              itemCount: settingsController.favoriteProducts.length,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              itemBuilder: (BuildContext context, int index) {
+                final product = settingsController.favoriteProducts[index];
+                return AspectRatio(
+                  aspectRatio: ProductTile.staggerRatio(index),
+                  child: ProductTile(
+                    key: ValueKey(product.id),
+                    product: product,
+                    width: double.infinity,
+                    borderRadius: 22,
+                  ),
+                );
+              },
+            ),
+          );
+        }),
+      ),
     );
   }
 }

@@ -1,0 +1,9 @@
+# Auth header image
+
+- Generated with the built-in `image_gen.imagegen` tool.
+- Used by both login and signup: `assets/image/auth_atelier_header.webp`.
+- Exported to WebP at quality 88 without changing the composition.
+
+## Generation prompt
+
+Use case: photorealistic-natural. Asset type: production background image for the upper photo area of the Atelýam mobile fashion and tailoring marketplace's login screen, NOT a screenshot or app mockup. Generate a refined portrait 4:5 still-life editorial photograph, realistic materials and beautiful restrained composition. Subject: softly folded deep emerald and forest-green silk and woven fabric on a dark green atelier work surface; one narrow fabric border has delicate Turkmen-inspired geometric embroidery in muted warm gold and ivory. A real pair of elegant closed metal tailor shears, two small spools of ivory and green thread, and a subtle loosely curved measuring tape provide clear sewing context. Use a few well-composed objects, not a cluttered inventory. Place the sewing objects and textured fabric folds in the upper and middle center of the composition, with crop-safe central subjects. Leave the bottom quarter comparatively dark, calm and low-detail so a white brand name and a logo can be overlaid by the actual app. The top left should be quiet enough for a small back button. Palette should harmonize with #234D1E forest green, #092104 deep green, #B6F1A7 pale green, with tiny muted metallic/ivory accents. Soft directional studio daylight, genuine textile texture, subtle realistic shadows, sophisticated craft atelier mood, crisp but not oversharpened, no artificial neon or plastic CGI. Strict constraints: no person, no face, no hand, no body parts, no mannequin, no model. No lettering, words, branding, logos, watermarks, UI elements, or readable numbers. Fill the entire image with the photographic scene, no frame.

@@ -1,6 +1,7 @@
 import 'package:atelyam/app/modules/settings_view/components/business_acc_card.dart';
 import 'package:atelyam/app/modules/settings_view/views/business_acc_components_view/create_business_account_view.dart';
 import 'package:atelyam/app/modules/settings_view/views/business_acc_components_view/edit_business_account_view.dart';
+import 'package:atelyam/app/modules/settings_view/components/profile_app_bar.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
 
 class AllBusinessAccountsView extends StatefulWidget {
@@ -20,26 +21,8 @@ class _AllBusinessAccountsViewState extends State<AllBusinessAccountsView> {
     );
   }
 
-  AppBar _appBar() {
-    return AppBar(
-      backgroundColor: ColorConstants.kSecondaryColor,
-      title: Text(
-        'all_business_accounts'.tr,
-        style: TextStyle(
-          color: ColorConstants.whiteMainColor,
-          fontSize: AppFontSizes.getFontSize(5),
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: ColorConstants.kSecondaryColor),
-      leading: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: BackButtonMine(
-          miniButton: true,
-        ),
-      ),
-      // bottom TabBar kaldırıldı
-    );
+  PreferredSizeWidget _appBar() {
+    return ProfileAppBar(title: 'all_business_accounts'.tr);
   }
 
   Widget getBusinessAccounts() {
@@ -76,27 +59,43 @@ class _AllBusinessAccountsViewState extends State<AllBusinessAccountsView> {
               ],
             );
           }
-          return ListView.builder(
-            itemCount: snapshot.data!.length,
-            itemExtent: 120,
-            shrinkWrap: true,
-            physics: const BouncingScrollPhysics(),
-            scrollDirection: Axis.vertical,
-            itemBuilder: (BuildContext context, int index) {
-              return BusinessAccCard(
-                businessUser: snapshot.data![index],
-                onTap: () async {
-                  final result = await Get.to(
-                    () => EditBusinessAccountView(
+          return Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  itemCount: snapshot.data!.length,
+                  itemExtent: 120,
+                  physics: const BouncingScrollPhysics(),
+                  itemBuilder: (BuildContext context, int index) {
+                    return BusinessAccCard(
                       businessUser: snapshot.data![index],
-                    ),
-                  );
-                  if (result == true) {
-                    setState(() {});
-                  }
-                },
-              );
-            },
+                      onTap: () async {
+                        final result = await Get.to(
+                          () => EditBusinessAccountView(
+                            businessUser: snapshot.data![index],
+                          ),
+                        );
+                        if (result == true) {
+                          setState(() {});
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: AgreeButton(
+                  onTap: () async {
+                    final result = await Get.to(() => CreateBusinessAccountView());
+                    if (result == true) {
+                      setState(() {});
+                    }
+                  },
+                  text: 'add_account',
+                ),
+              ),
+            ],
           );
         }
         return EmptyStates().noDataAvailable();

@@ -1,6 +1,8 @@
 import 'package:atelyam/app/product/custom_widgets/index.dart';
+import 'package:atelyam/app/product/custom_widgets/product_tile.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+import 'package:atelyam/app/utils/adaptive_layout.dart';
 
 class AllProductsView extends StatefulWidget {
   final String title;
@@ -13,6 +15,9 @@ class AllProductsView extends StatefulWidget {
 
 class _AllProductsViewState extends State<AllProductsView> {
   final HomeController _homeController = Get.find<HomeController>();
+
+  /// Genişlik/yükseklik oranları; sırayla tekrarlanarak düzensiz (staggered) ızgara yapar.
+  static const List<double> _ratios = [0.72, 0.92, 0.82, 0.68, 0.98, 0.78];
 
   @override
   void initState() {
@@ -28,24 +33,26 @@ class _AllProductsViewState extends State<AllProductsView> {
       top: false,
       child: Scaffold(
         backgroundColor: ColorConstants.whiteMainColor,
-        body: Obx(() {
-          return Stack(
-            children: [
-              if (_homeController.isLoadingProducts.value)
-                EmptyStates().loadingData()
-              else if (_homeController.allProducts.isEmpty)
-                Positioned.fill(
-                  child: EmptyStates().noDataAvailablePage(
-                    textColor: ColorConstants.whiteMainColor,
-                  ),
-                )
-              else
-                _buildProductGrid(),
-              _buildFilterContainer(context),
-              _appBar(),
-            ],
-          );
-        }),
+        body: AdaptiveLayout.centeredContent(
+          child: Obx(() {
+            return Stack(
+              children: [
+                if (_homeController.isLoadingProducts.value)
+                  EmptyStates().loadingData()
+                else if (_homeController.allProducts.isEmpty)
+                  Positioned.fill(
+                    child: EmptyStates().noDataAvailablePage(
+                      textColor: ColorConstants.whiteMainColor,
+                    ),
+                  )
+                else
+                  _buildProductGrid(),
+                _buildFilterContainer(context),
+                _appBar(),
+              ],
+            );
+          }),
+        ),
       ),
     );
   }
@@ -64,19 +71,17 @@ class _AllProductsViewState extends State<AllProductsView> {
                 Get.back();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white.withOpacity(.1),
+                backgroundColor: ColorConstants.surfaceColor,
+                elevation: 0,
                 padding: EdgeInsets.zero,
-                foregroundColor: Colors.red,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadii.borderRadius15,
-                  side: BorderSide(
-                    color: ColorConstants.whiteMainColor.withOpacity(0.2),
-                  ),
+                  side: const BorderSide(color: ColorConstants.lineColor),
                 ),
               ),
               child: const Icon(
                 IconlyLight.arrow_left_2,
-                color: ColorConstants.whiteMainColor,
+                color: ColorConstants.kPrimaryColor,
               ),
             ),
           ),
@@ -109,36 +114,34 @@ class _AllProductsViewState extends State<AllProductsView> {
         onLoading: () => _homeController.loadMoreProducts(widget.id),
         child: Container(
           margin: const EdgeInsets.only(top: kToolbarHeight + 40),
-          child: MasonryGridView.builder(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-            ),
-            itemCount: _homeController.allProducts.length,
-            mainAxisSpacing: 15,
-            crossAxisSpacing: 15,
-            itemBuilder: (context, index) {
-              final product = _homeController.allProducts[index];
-              if (index > 10) {
-                return SizedBox(
-                  height: index % 2 == 0 ? 250 : 220,
-                  child: DiscoveryCard(
-                    productModel: product,
-                    homePageStyle: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) => MasonryGridView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 100),
+              gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: AdaptiveLayout.gridColumns(
+                  constraints.maxWidth,
+                  horizontalPadding: 20,
+                ),
+              ),
+              itemCount: _homeController.allProducts.length,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              itemBuilder: (context, index) {
+                final product = _homeController.allProducts[index];
+                // Kartlar farklı yüksekliklerde olduğu için gerçek staggered görünüm oluşur.
+                return AspectRatio(
+                  aspectRatio: _ratios[index % _ratios.length],
+                  child: ProductTile(
+                    key: ValueKey(product.id),
+                    product: product,
+                    width: double.infinity,
+                    borderRadius: 22,
                   ),
                 );
-              }
-
-              return SizedBox(
-                height: index % 2 == 0 ? 250 : 220,
-                child: DiscoveryCard(
-                  productModel: product,
-                  homePageStyle: false,
-                ),
-              );
-            },
+              },
+            ),
           ),
         ),
       ),

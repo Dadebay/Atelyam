@@ -43,12 +43,12 @@ class StatusCard extends StatelessWidget {
   final bool filled;
 
   const StatusCard({
-    super.key,
     required this.icon,
     required this.label,
     required this.count,
     required this.bgColor,
     required this.filled,
+    super.key,
   });
 
   @override
@@ -117,13 +117,13 @@ class FinanceCard extends StatelessWidget {
   final Color valueColor;
 
   const FinanceCard({
-    super.key,
     required this.icon,
     required this.iconColor,
     required this.label,
     required this.value,
     required this.currency,
     required this.valueColor,
+    super.key,
   });
 
   @override
@@ -185,7 +185,6 @@ class DashOrderCard extends StatelessWidget {
   final DateTime? deadline;
 
   const DashOrderCard({
-    super.key,
     required this.orderId,
     required this.customer,
     required this.item,
@@ -194,6 +193,7 @@ class DashOrderCard extends StatelessWidget {
     required this.due,
     required this.date,
     required this.currency,
+    super.key,
     this.onTap,
     this.deadline,
   });
@@ -206,10 +206,10 @@ class DashOrderCard extends StatelessWidget {
     final effectiveDeadline = deadline ?? (orderId > 0 ? DeadlineStorage.read(orderId) : null);
 
     final now = DateTime.now();
-    final daysLeft = effectiveDeadline != null
-        ? effectiveDeadline.difference(DateTime(now.year, now.month, now.day)).inDays
-        : null;
-    print('📅 DashOrderCard[$orderId] "$item" — passed deadline: $deadline | storage deadline: ${orderId > 0 ? DeadlineStorage.read(orderId) : "skipped(id=0)"} | effectiveDeadline: $effectiveDeadline | daysLeft: $daysLeft');
+    final daysLeft = effectiveDeadline != null ? effectiveDeadline.difference(DateTime(now.year, now.month, now.day)).inDays : null;
+    print(
+      '📅 DashOrderCard[$orderId] "$item" — passed deadline: $deadline | storage deadline: ${orderId > 0 ? DeadlineStorage.read(orderId) : "skipped(id=0)"} | effectiveDeadline: $effectiveDeadline | daysLeft: $daysLeft',
+    );
 
     return GestureDetector(
       onTap: onTap,

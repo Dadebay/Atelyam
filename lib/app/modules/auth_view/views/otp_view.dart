@@ -1,121 +1,323 @@
-import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/custom_widgets/transparent_app_bar.dart';
-import 'package:lottie/lottie.dart';
+// ignore_for_file: deprecated_member_use
 
-class OTPView extends StatelessWidget {
+import 'package:atelyam/app/product/custom_widgets/index.dart';
+import 'package:atelyam/app/utils/adaptive_layout.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+/// 4 haneli doğrulama kodu ekranı.
+class OTPView extends StatefulWidget {
+  const OTPView({required this.phoneNumber, required this.userName, super.key});
+
   final String phoneNumber;
   final String userName;
 
-  OTPView({required this.phoneNumber, required this.userName, Key? key}) : super(key: key);
+  @override
+  State<OTPView> createState() => _OTPViewState();
+}
 
-  final List<TextEditingController> _otpControllers = List.generate(4, (index) => TextEditingController());
-  final List<FocusNode> _otpFocusNodes = List.generate(4, (index) => FocusNode());
-  final AuthController authController = Get.find<AuthController>();
+class _OTPViewState extends State<OTPView> {
+  final TextEditingController _codeController = TextEditingController();
+  final FocusNode _codeFocusNode = FocusNode();
+  final AuthController _authController = Get.find<AuthController>();
+  bool _isVerifying = false;
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    _codeFocusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    if (_isVerifying || _codeController.text.length != 4) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _isVerifying = true);
+    try {
+      await _authController.verifyOTP(
+        username: widget.userName,
+        phoneNumber: widget.phoneNumber,
+        otp: _codeController.text,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isVerifying = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final tablet = AdaptiveLayout.isTablet(MediaQuery.sizeOf(context).width);
+    final code = _codeController.text;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: ColorConstants.kPrimaryColor,
       resizeToAvoidBottomInset: true,
-      body: Stack(
-        children: [
-          TransparentAppBar(title: 'verify_phone', miniBackButton: true, removeLeading: false, color: Colors.white),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _buildOTPContent(context),
-          ),
-        ],
-      ),
+      body: tablet
+          ? Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 480),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(34)),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(32),
+                  child: _content(code),
+                ),
+              ),
+            )
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                const double heroHeight = 210;
+                const double overlap = 30;
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Stack(
+                      children: [
+                        Positioned(top: 0, left: 0, right: 0, height: heroHeight, child: _hero(context)),
+                        Column(
+                          children: [
+                            const SizedBox(height: heroHeight - overlap),
+                            Container(
+                              width: double.infinity,
+                              constraints: BoxConstraints(minHeight: constraints.maxHeight - (heroHeight - overlap)),
+                              padding: const EdgeInsets.fromLTRB(24, 30, 24, 36),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+                              ),
+                              child: _content(code),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 
-  Widget _buildOTPContent(BuildContext context) {
+  Widget _hero(BuildContext context) {
     return Container(
-      height: Get.size.height / 1.2,
-      padding: EdgeInsets.symmetric(horizontal: 30),
-      decoration: BoxDecoration(
-        color: ColorConstants.whiteMainColor,
-        borderRadius: BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+      width: double.infinity,
+      height: 210,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ColorConstants.kSecondaryColor, ColorConstants.kPrimaryColor],
+        ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Stack(
         children: [
-          Lottie.asset(
-            Assets.otp_loading,
-            height: 200,
-            width: 200,
-          ),
-          Text(
-            'code_has_been_sent_to'.tr + ': ${authController.selectedCountryCode.value}$phoneNumber',
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              height: 2,
-              color: Colors.grey,
+          Positioned(
+            right: -40,
+            top: -30,
+            child: Container(
+              width: 170,
+              height: 170,
+              decoration: const BoxDecoration(color: Color(0x1AB6F1A7), shape: BoxShape.circle),
             ),
           ),
-          _buildOTPFields(context),
-          AgreeButton(
-            onTap: () {
-              authController.verifyOTP(username: userName, phoneNumber: phoneNumber, otpControllers: _otpControllers);
-            },
-            text: 'verify',
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Material(
+                    color: const Color(0x26FFFFFF),
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => Get.back(),
+                      child: const SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Icon(HugeIcons.strokeRoundedArrowLeft01, color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: ColorConstants.kThirdColor,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(HugeIcons.strokeRoundedSmsCode, size: 28, color: ColorConstants.kPrimaryColor),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildOTPFields(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(4, (index) {
-        return SizedBox(
-          width: 55,
-          child: TextField(
-            autofocus: index == 0, // İlk alana otomatik odaklan
-            style: TextStyle(color: ColorConstants.darkMainColor, fontWeight: FontWeight.bold, fontSize: 20),
-            controller: _otpControllers[index],
-            focusNode: _otpFocusNodes[index],
-            textAlign: TextAlign.center,
-            maxLength: 1,
-            keyboardType: TextInputType.number,
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-              FilteringTextInputFormatter.digitsOnly,
-            ],
-            decoration: InputDecoration(
-              counterText: '',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadii.borderRadius15,
-                borderSide: const BorderSide(color: ColorConstants.whiteMainColor),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadii.borderRadius20,
-                borderSide: BorderSide(color: ColorConstants.kPrimaryColor, width: 2),
+  Widget _content(String code) {
+    final phone = '${_authController.selectedCountryCode.value} ${widget.phoneNumber}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'verify_phone'.tr,
+          style: const TextStyle(
+            fontFamily: Fonts.gilroy,
+            fontSize: 28,
+            height: 1.14,
+            fontWeight: FontWeight.w800,
+            color: ColorConstants.kPrimaryColor,
+            letterSpacing: -0.7,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'code_has_been_sent_to'.tr.trim(),
+          style: const TextStyle(
+            fontFamily: Fonts.gilroy,
+            fontSize: 15.5,
+            height: 1.45,
+            color: ColorConstants.mutedTextColor,
+          ),
+        ),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () => Get.back(),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: ColorConstants.kThirdColor.withOpacity(.4),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(HugeIcons.strokeRoundedCall02, size: 16, color: ColorConstants.kPrimaryColor),
+                const SizedBox(width: 7),
+                Text(
+                  phone,
+                  style: const TextStyle(
+                    fontFamily: Fonts.gilroy,
+                    color: ColorConstants.kPrimaryColor,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(HugeIcons.strokeRoundedEdit02, size: 15, color: ColorConstants.kSecondaryColor),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 32),
+        Stack(
+          children: [
+            Row(
+              children: List.generate(4, (index) {
+                final filled = index < code.length;
+                final active = index == code.length && !_isVerifying;
+                return Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    height: 70,
+                    margin: EdgeInsets.only(right: index == 3 ? 0 : 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: filled ? ColorConstants.kThirdColor.withOpacity(.4) : ColorConstants.surfaceColor,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: active || filled ? ColorConstants.kSecondaryColor : Colors.transparent,
+                        width: active ? 2 : 1.4,
+                      ),
+                    ),
+                    child: Text(
+                      filled ? code[index] : (active ? '|' : ''),
+                      style: TextStyle(
+                        fontFamily: Fonts.gilroy,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: filled ? ColorConstants.kPrimaryColor : ColorConstants.kSecondaryColor.withOpacity(.5),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            Positioned.fill(
+              child: TextField(
+                controller: _codeController,
+                focusNode: _codeFocusNode,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(4),
+                ],
+                maxLength: 4,
+                showCursor: false,
+                enableInteractiveSelection: false,
+                cursorColor: Colors.transparent,
+                style: const TextStyle(color: Colors.transparent),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  counterText: '',
+                  contentPadding: EdgeInsets.zero,
+                ),
+                onChanged: (value) {
+                  setState(() {});
+                  if (value.length == 4) {
+                    HapticFeedback.selectionClick();
+                    _verify();
+                  }
+                },
+                onSubmitted: (_) => _verify(),
               ),
             ),
-            onChanged: (value) {
-              if (value.isNotEmpty && index < 3) {
-                // Bir sonraki alana odaklan
-                FocusScope.of(context).requestFocus(_otpFocusNodes[index + 1]);
-              } else if (value.isEmpty && index > 0) {
-                // Bir önceki alana odaklan
-                FocusScope.of(context).requestFocus(_otpFocusNodes[index - 1]);
-              }
-
-              // Tüm alanlar doluysa OTP'yi doğrula
-              if (_otpControllers.every((controller) => controller.text.isNotEmpty)) {
-                print('iseldim');
-                authController.verifyOTP(username: userName, phoneNumber: phoneNumber, otpControllers: _otpControllers);
-              }
-            },
+          ],
+        ),
+        const SizedBox(height: 30),
+        SizedBox(
+          width: double.infinity,
+          height: 58,
+          child: FilledButton(
+            onPressed: _isVerifying || code.length != 4 ? null : _verify,
+            style: FilledButton.styleFrom(
+              backgroundColor: ColorConstants.kPrimaryColor,
+              disabledBackgroundColor: ColorConstants.kPrimaryColor.withOpacity(.3),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: _isVerifying
+                  ? const SizedBox(
+                      key: ValueKey('loading'),
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.4, color: ColorConstants.kThirdColor),
+                    )
+                  : Row(
+                      key: const ValueKey('label'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'verify'.tr,
+                          style: const TextStyle(fontFamily: Fonts.gilroy, fontSize: 17.5, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(width: 10),
+                        const Icon(Icons.check_rounded, size: 21, color: ColorConstants.kThirdColor),
+                      ],
+                    ),
+            ),
           ),
-        );
-      }),
+        ),
+      ],
     );
   }
 }

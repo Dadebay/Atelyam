@@ -11,6 +11,33 @@
             "type": "dart"
         },
         {
+            // USB ile bağlı Android telefon. Önce bir kez çalıştır: adb reverse tcp:8000 tcp:8000
+            // (telefon USB'yi çıkarınca/adb yeniden başlayınca sıfırlanır). Wi-Fi'ye bağlı değildir.
+            "name": "Atelyam (local backend - USB telefon)",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": ["--dart-define=ATELYAM_API_BASE_URL=http://localhost:8000"]
+        },
+        {
+            // Telefon ve Mac AYNI Wi-Fi ağındaysa (ipconfig getifaddr en0)
+            "name": "Atelyam (local backend - aynı Wi-Fi)",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": ["--dart-define=ATELYAM_API_BASE_URL=http://192.168.28.9:8000"]
+        },
+        {
+            "name": "Atelyam (local backend - Android emulator)",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": ["--dart-define=ATELYAM_API_BASE_URL=http://10.0.2.2:8000"]
+        },
+        {
+            "name": "Atelyam (local backend - iOS simulator)",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": ["--dart-define=ATELYAM_API_BASE_URL=http://localhost:8000"]
+        },
+        {
             "name": "Atelyam (profile mode)",
             "request": "launch",
             "type": "dart",

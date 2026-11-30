@@ -7,12 +7,12 @@ import 'package:atelyam/app/product/theme/theme.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:iconly/iconly.dart';
 
 class Dialogs {
-  void deleteBusinessAccount() {
+  void deleteBusinessAccount(int businessId) {
     final ProductController productController = Get.find();
 
     Get.dialog(
@@ -62,7 +62,7 @@ class Dialogs {
                     ),
                     TextButton(
                       onPressed: () {
-                        productController.deleteBusiness();
+                        productController.deleteBusiness(businessId);
                       },
                       child: Text(
                         'delete'.tr,
@@ -281,82 +281,132 @@ class Dialogs {
 
   void showLanguageDialog() {
     final NewSettingsPageController settingsController = Get.find<NewSettingsPageController>();
+    final String current = Get.locale?.languageCode ?? 'tm';
 
-    Widget _buildLanguageItem({required int index, required Function() onLanguageSelected}) {
-      return ListTile(
-        contentPadding: EdgeInsets.only(top: 20),
-        onTap: onLanguageSelected,
-        title: Text(
-          settingsController.appLanguages[index]['name']!,
-          overflow: TextOverflow.ellipsis,
-          maxLines: 1,
-          style: const TextStyle(
-            color: ColorConstants.darkMainColor,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        leading: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: ColorConstants.kPrimaryColor,
-              width: 2,
+    Widget languageTile(Map<String, String> lang) {
+      final bool selected = lang['code'] == current;
+      return Material(
+        color: selected ? ColorConstants.kThirdColor.withOpacity(.35) : ColorConstants.surfaceColor,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            final langCode = lang['code']!;
+            settingsController.saveLanguage(langCode);
+            Get.updateLocale(Locale(langCode));
+            Get.back();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? ColorConstants.kSecondaryColor : Colors.transparent,
+                width: 1.6,
+              ),
             ),
-            borderRadius: BorderRadii.borderRadius18,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadii.borderRadius15,
-            child: SvgPicture.asset(
-              settingsController.appLanguages[index]['icon']!,
-              fit: BoxFit.cover,
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 38,
+                    height: 38,
+                    child: SvgPicture.asset(lang['icon']!, fit: BoxFit.cover),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    lang['name']!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ColorConstants.darkMainColor,
+                      fontSize: 15,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (selected) const Icon(Icons.check_circle_rounded, size: 20, color: ColorConstants.kSecondaryColor),
+              ],
             ),
           ),
-        ),
-        trailing: const Icon(
-          IconlyLight.arrow_right_circle,
-          color: ColorConstants.kPrimaryColor,
         ),
       );
     }
 
-    Get.dialog(
-      Dialog(
-        backgroundColor: ColorConstants.whiteMainColor,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadii.borderRadius20),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 50),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(
-                'choose_language'.tr,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: ColorConstants.darkMainColor, fontSize: AppFontSizes.fontSize20, fontWeight: FontWeight.bold),
+    Get.bottomSheet(
+      SafeArea(
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(32),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: ColorConstants.lineColor, borderRadius: BorderRadius.circular(2)),
               ),
-            ),
-            ListView.builder(
-              shrinkWrap: true,
-              padding: EdgeInsets.only(left: 20, right: 20, bottom: 20),
-              itemCount: settingsController.appLanguages.length,
-              itemBuilder: (context, index) {
-                return _buildLanguageItem(
-                  index: index,
-                  onLanguageSelected: () {
-                    final langCode = settingsController.appLanguages[index]['code'].toString();
-                    final locale = Locale(langCode);
-                    settingsController.saveLanguage(langCode);
-                    Get.updateLocale(locale);
-                    Get.back();
-                  },
-                );
-              },
-            ),
-          ],
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: ColorConstants.kPrimaryColor,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.translate_rounded, color: ColorConstants.kThirdColor, size: 24),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      'choose_language'.tr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: ColorConstants.kPrimaryColor,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: Get.back,
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: const BoxDecoration(color: ColorConstants.surfaceColor, shape: BoxShape.circle),
+                      child: const Icon(Icons.close_rounded, size: 18, color: ColorConstants.kPrimaryColor),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 2.7,
+                children: settingsController.appLanguages.map(languageTile).toList(),
+              ),
+            ],
+          ),
         ),
       ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
     );
   }
 

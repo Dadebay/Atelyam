@@ -2,11 +2,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:atelyam/app/product/custom_widgets/index.dart';
-import 'package:atelyam/app/product/initialize/local_notifications_service.dart';
-import 'package:atelyam/app/product/theme/color_constants.dart';
-import 'package:atelyam/app/product/theme/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../customers/models/client_measurement.dart';
@@ -23,7 +18,7 @@ class AddOrderPage extends StatefulWidget {
   final OrderService service;
   final OrderItem? order;
 
-  const AddOrderPage({super.key, required this.service, this.order});
+  const AddOrderPage({required this.service, super.key, this.order});
 
   @override
   State<AddOrderPage> createState() => _AddOrderPageState();
@@ -84,15 +79,15 @@ class _AddOrderPageState extends State<AddOrderPage> {
   static String _normLabel(String s) => s
       .toLowerCase()
       .replaceAll(RegExp(r"['\u2018\u2019\u0060]"), '')
-      .replaceAll("ý", "y")
-      .replaceAll("ö", "o")
-      .replaceAll("ä", "a")
-      .replaceAll("ü", "u")
-      .replaceAll("ş", "s")
-      .replaceAll("ç", "c")
-      .replaceAll("ğ", "g")
-      .replaceAll("ň", "n")
-      .replaceAll("ž", "z")
+      .replaceAll('ý', 'y')
+      .replaceAll('ö', 'o')
+      .replaceAll('ä', 'a')
+      .replaceAll('ü', 'u')
+      .replaceAll('ş', 's')
+      .replaceAll('ç', 'c')
+      .replaceAll('ğ', 'g')
+      .replaceAll('ň', 'n')
+      .replaceAll('ž', 'z')
       .replaceAll('uzunligi', 'uzynlygy')
       .replaceAll('kokrak', 'dos')
       .trim();
@@ -125,7 +120,7 @@ class _AddOrderPageState extends State<AddOrderPage> {
       return;
     }
 
-    List<MeasurementType> types = List<MeasurementType>.from(allTypes);
+    final List<MeasurementType> types = List<MeasurementType>.from(allTypes);
     final Set<int> matchedTypeIds = <int>{};
     final Set<int> usedMeasurementTypeIds = <int>{};
 

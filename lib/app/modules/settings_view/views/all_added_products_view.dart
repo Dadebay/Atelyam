@@ -1,8 +1,8 @@
-import 'package:atelyam/app/data/service/business_user_service.dart';
 import 'package:atelyam/app/data/service/product_service.dart';
 import 'package:atelyam/app/modules/settings_view/components/product_card_mine.dart';
 import 'package:atelyam/app/modules/settings_view/views/product_components/create_product.view.dart';
 import 'package:atelyam/app/modules/settings_view/views/product_components/edit_product_view.dart';
+import 'package:atelyam/app/modules/settings_view/components/profile_app_bar.dart';
 import 'package:atelyam/app/product/custom_widgets/index.dart';
 
 class AllProductView extends StatefulWidget {
@@ -38,25 +38,8 @@ class _AllProductViewState extends State<AllProductView> {
     );
   }
 
-  AppBar _appBar() {
-    return AppBar(
-      backgroundColor: ColorConstants.kSecondaryColor,
-      title: Text(
-        'add_product'.tr,
-        style: TextStyle(
-          color: ColorConstants.whiteMainColor,
-          fontSize: AppFontSizes.getFontSize(5),
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      leading: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: BackButtonMine(
-          miniButton: true,
-        ),
-      ),
-      // TabBar kaldırıldı
-    );
+  PreferredSizeWidget _appBar() {
+    return ProfileAppBar(title: 'add_product'.tr);
   }
 
   FutureBuilder<Map<String, dynamic>?> getMyProducts() {

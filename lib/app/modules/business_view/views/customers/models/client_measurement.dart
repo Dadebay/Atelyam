@@ -14,14 +14,14 @@ class ClientMeasurement {
 
   const ClientMeasurement({
     required this.id,
-    this.typeId,
     required this.label,
+    required this.value,
+    this.typeId,
     this.labelEn,
     this.labelRu,
     this.labelCh,
     this.labelUz,
     this.labelTr,
-    required this.value,
   });
 
   /// Uygulama diline göre doğru etiketi döndürür.
