@@ -13,9 +13,9 @@ Atelýam is a Flutter community for sharing original clothing and handmade desig
 
 ## Development
 
-Bu Flutter uygulaması çalışma alanındaki `app/` klasöründedir. Yerel Django ve
-Go servisleri `../backend/`, yönetim paneli `../admin-panel/` altındadır;
-Docker Compose dosyası üst klasördedir.
+Bu Flutter uygulaması çalışma alanındaki `mobile/app/` klasöründedir. Yerel Django
+ve Go servisleri `../../backend/`, yönetim paneli `../../admin/` altındadır;
+Docker Compose dosyası iki üst klasörde, çalışma alanının kökündedir.
 
 Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) and the toolchain for your target platform. Android builds use JDK 17 with this project's Gradle version. Then run:
 
